@@ -59,6 +59,16 @@
       "tekst": "Utviklingssamtale 15:30 — Sofia skal være med"
     },
     {
+      "dato": "2026-12-07",
+      "barn": "familie",
+      "tekst": "Svar på skjemaet om julesamling i kirken"
+    },
+    {
+      "dato": "2026-12-08",
+      "barn": "sofia",
+      "tekst": "Salto lesebok tilbake til skolen"
+    },
+    {
       "dato": "2026-12-08",
       "barn": "sofia",
       "tekst": "Mat på AKS: knekkebrød med pålegg"
@@ -66,7 +76,17 @@
     {
       "dato": "2026-12-09",
       "barn": "sofia",
+      "tekst": "Julefrokost i klasserommet"
+    },
+    {
+      "dato": "2026-12-09",
+      "barn": "sofia",
       "tekst": "Frukt på AKS"
+    },
+    {
+      "dato": "2026-12-11",
+      "barn": "sofia",
+      "tekst": "Luciatog: 3. trinn går i store skolegård"
     }
   ]
 }
