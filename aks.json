@@ -15,5 +15,13 @@
     "3": ["Høstfotball", "Bladtrykk"],
     "4": ["Makrame", "Høstyoga"],
     "5": ["Just dance", "Ha med-dag"]
+  },
+
+  "50": {
+    "1": ["Stolleken med julemusikk", "Juleverksted"],
+    "2": ["Julefotball ute", "Juleverksted"],
+    "3": ["Julegym i gymsalen", "Juleverksted"],
+    "4": ["Just jule-dance", "Juleverksted"],
+    "5": ["Julekino", "Juleverksted"]
   }
 }
