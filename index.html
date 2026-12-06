@@ -1670,6 +1670,11 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 .li-tom { font-size: 14px; color: var(--tekst-dus); }
 .li-fil input { font-size: 15px; }
 .ss-topp .li-oppsett { margin-left: auto; }
+.ss-tittel { white-space: nowrap; }
+@media (max-width: 480px) {
+  .ss-topp { gap: 10px; padding: 12px 14px; }
+  .ss-tilbake { padding: 10px 12px; letter-spacing: 0.06em; }
+}
 
 .op-rad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; }
 .op-rad > input:not([type=hidden]) { flex: 1 1 140px; }
@@ -1868,13 +1873,15 @@ function visInnlogging() {
     e.preventDefault();
     const feil = document.getElementById('innFeil');
     feil.textContent = '';
-    const { error } = await sb.auth.signInWithPassword({
+    const { data, error } = await sb.auth.signInWithPassword({
       email: document.getElementById('innEpost').value.trim(),
       password: document.getElementById('innPassord').value
     });
     if (error) { feil.textContent = 'Feil e-post eller passord. Prøv igjen.'; return; }
+    window.tavleOkt = data.session;
     boks.hidden = true;
-    last();
+    window.skyRute?.();
+    last().then(() => window.skyRute?.());
   });
 }
 
