@@ -49,7 +49,7 @@ const CONFIG = {
     { navn: 'Skolen',     kort: 'SKOLE', lat: 59.9675, lon: 10.6474 }
   ],
 
-  // Etter dette klokkeslettet åpner tavla på morgendagen
+  // Etter dette klokkeslettet åpner tavlen på morgendagen
   morgendagFra: 18,
 
   /* Har noen trykket seg til en annen visning, går tavlen tilbake til
@@ -68,14 +68,16 @@ const CONFIG = {
       { id: 'hender',    tekst: 'Vaske hender',   emoji: '🧼', naar: 'hjem' },
       { id: 'sekk',      tekst: 'Flaske og matboks', emoji: '🎒', naar: 'hjem' },
       { id: 'rydde',     tekst: 'Rydde rommet',   emoji: '🧹', naar: 'hjem' },
-      { id: 'tallerken', tekst: 'Rydde tallerken', emoji: '🍽️', naar: 'middag' }
+      { id: 'tallerken', tekst: 'Rydde tallerken', emoji: '🍽️', naar: 'middag' },
+      { id: 'rydderunde', tekst: 'Rydderunde',    emoji: '🧺', naar: 'middag' }
     ],
     sebastian: [
       { id: 'morgen',    tekst: 'Morgenstell',   emoji: '🪥👕', naar: 'morgen' },
       { id: 'hender',    tekst: 'Vaske hender',   emoji: '🧼', naar: 'hjem' },
       { id: 'sekk',      tekst: 'Flaske og matboks', emoji: '🎒', naar: 'hjem' },
       { id: 'rydde',     tekst: 'Rydde leker',    emoji: '🧹', naar: 'hjem' },
-      { id: 'tallerken', tekst: 'Rydde tallerken', emoji: '🍽️', naar: 'middag' }
+      { id: 'tallerken', tekst: 'Rydde tallerken', emoji: '🍽️', naar: 'middag' },
+      { id: 'rydderunde', tekst: 'Rydderunde',    emoji: '🧺', naar: 'middag' }
     ],
     ellie: [
       { id: 'morgen',    tekst: 'Morgenstell',   emoji: '🪥👕', naar: 'morgen' },
@@ -90,23 +92,27 @@ const CONFIG = {
   ukesoppgaver: {
     sofia: [
       { id: 'bord',   tekst: 'Dekke på bordet', emoji: '🍴', antall: 2 },
-      { id: 'soppel', tekst: 'Gå med søppelet',    emoji: '🗑️', antall: 2 }
+      { id: 'soppel', tekst: 'Gå med søppelet',    emoji: '🗑️', antall: 2 },
+      { id: 'handklaer', tekst: 'Brette håndklær', emoji: '🛁', antall: 1 },
+      { id: 'skuff',  tekst: 'Klær i skuffen',     emoji: '👚', antall: 1 }
     ],
     sebastian: [
-      { id: 'soppel', tekst: 'Gå med søppelet',    emoji: '🗑️', antall: 1 }
+      { id: 'soppel', tekst: 'Gå med søppelet',    emoji: '🗑️', antall: 1 },
+      { id: 'bestikk', tekst: 'Legge ut bestikk',  emoji: '🍴', antall: 2 },
+      { id: 'sokker', tekst: 'Sortere sokker',     emoji: '🧦', antall: 1 }
     ]
   },
 
-  /* Ukesmål per barn. Sofia har fem daglige oppgaver, fire
-     ukesoppgaver og som regel to-tre lekser, altså rundt 42 mulige.
-     Sebastian har 36, Ellie 28.
+  /* Ukesmål per barn. Sofia har seks daglige oppgaver, seks
+     ukesoppgaver og som regel to-tre lekser, altså rundt 51 mulige.
+     Sebastian har 46, Ellie 28.
      Målene ligger rundt tre fjerdedeler av det mulige — nok til at
      en slapp dag ikke ødelegger uken, men ikke gratis.
 
      Poenget er at hver måler seg mot sitt eget tall. Å sammenligne
      stjerneantall på tvers av en seksåring og en ettåring blir
      urettferdig uansett hvordan man vrir på det. */
-  ukesmaal: { sofia: 31, sebastian: 27, ellie: 21 },
+  ukesmaal: { sofia: 38, sebastian: 34, ellie: 21 },
 
   /* Datafilene hentes fra data-branchen, ikke fra selve nettsiden.
      Da utløser ikke robotens oppdateringer noen ny publisering,
@@ -145,7 +151,7 @@ const CONFIG = {
   // Hvor mange dager fram et varsel om stengt barnehage skal vises
   stengtVarselDager: 30,
 
-  // Piksler per time når tavla vises på telefon. Høyere = mer luft.
+  // Piksler per time når tavlen vises på telefon. Høyere = mer luft.
   pxPerTimeSmal: 92,
 
   /* Fast høyde på kolonneoverskriften. Rommer navn, én infolinje
@@ -197,14 +203,37 @@ const CONFIG = {
      Sommerferien legges inn når skoleruta for 2027/2028 er klar. */
   /* Tømming. ukedag er ISO (4 = torsdag). hverUke: 1 = hver uke,
      4 = hver fjerde uke regnet fra datoen i fra. Faller tømmingen på
-     en helligdag, sier tavla fra om at dagen kan være flyttet. */
+     en helligdag, sier tavlen fra om at dagen kan være flyttet. */
   tomming: [
     { navn: 'Søppel', ikon: '🗑️', ukedag: 4, hverUke: 1 },
     { navn: 'Papp',   ikon: '📦', ukedag: 5, hverUke: 4, fra: '2026-12-04' }
   ],
 
+  /* Husarbeid for de voksne. To slags oppgaver:
+       ukedag: fast dag hver uke (ISO, 7 = søndag)
+       dager:  kommer igjen så mange dager etter at den sist ble gjort
+     hvem: en forelder-id, 'bytter' (den med færrest poeng de siste
+     fire ukene får den), 'hvem' (den som tar den) eller 'alle'.
+     poeng: 1–3 etter hvor mye arbeid det er. Alt kan endres under
+     Legg inn → Oppsett. husarbeidStart er dagen planen begynte, da
+     var alt gjort. */
+  husarbeidStart: '2026-12-06',
+  husarbeid: [
+    { id: 'rydderunde', navn: 'Rydderunde', ikon: '🧺', hvem: 'alle',    dager: 1,   poeng: 0 },
+    { id: 'maskin',     navn: 'En maskin',  ikon: '🫧', hvem: 'bytter',  dager: 1,   poeng: 1 },
+    { id: 'bad',        navn: 'Badene',     ikon: '🛁', hvem: 'jorgen',  ukedag: 7,  poeng: 3 },
+    { id: 'gulv',       navn: 'Gulv',       ikon: '🧽', hvem: 'bytter',  ukedag: 6,  poeng: 3 },
+    { id: 'kjokken',    navn: 'Kjøkken grundig', ikon: '🍳', hvem: 'bytter', ukedag: 6, poeng: 2 },
+    { id: 'sengetoy',   navn: 'Sengetøy',   ikon: '🛏️', hvem: 'bytter',  dager: 14,  poeng: 2 },
+    { id: 'stov',       navn: 'Tørke støv', ikon: '🪶', hvem: 'bytter',  dager: 14,  poeng: 1 },
+    { id: 'kjoleskap',  navn: 'Kjøleskap',  ikon: '🧊', hvem: 'hvem',    dager: 28,  poeng: 2 },
+    { id: 'ovn',        navn: 'Ovn og avtrekk', ikon: '🔥', hvem: 'hvem', dager: 56, poeng: 2 },
+    { id: 'vinduer',    navn: 'Vinduer',    ikon: '🪟', hvem: 'hvem',    dager: 182, poeng: 3 }
+  ],
+  husarbeidMaks: 3,
+
   /* Farevarsler fra Meteorologisk institutt for Oslo (fylke 03).
-     Hentes fra nettleseren; MET kjenner igjen tavla på adressen. */
+     Hentes fra nettleseren; MET kjenner igjen tavlen på adressen. */
   farevarsel: { fylke: '03', intervallMin: 30, timerFram: 36 },
 
   // Fra hvilket klokkeslett søndag lappen «Uken som kommer» vises
@@ -877,6 +906,20 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 
 /* Lapper som kan trykkes på. Haken sier at det er gjort. */
 .husk-post.handling { cursor: pointer; }
+.husk-post.husarbeid { --f: var(--tekst-dus); flex-wrap: wrap; row-gap: 6px; }
+.husk-post.husarbeid > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ha-tittel { font-weight: 600; margin-right: 2px; }
+.ha-chip {
+  font: inherit; color: var(--tekst); background: transparent; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; line-height: 1.3;
+}
+.ha-chip:active { transform: scale(0.96); }
+.ha-chip.gjort { color: var(--tekst-dus); text-decoration: line-through; }
+.ha-chip.gjort::before { content: '✓'; text-decoration: none; display: inline-block; margin-right: 5px; }
+.ha-chip.glemt { border-color: var(--naa); }
+.ha-chip.stille { cursor: default; color: var(--tekst-dus); }
+.ha-velg-knapper { display: flex; gap: 10px; }
+.ha-velg-knapper .inn-knapp { flex: 1; }
 .husk-post.handling:active { transform: scale(0.97); }
 .husk-post.handling.gjort { opacity: 0.75; }
 .husk-post.handling.gjort i { background: transparent; box-shadow: none; width: auto; height: auto; }
@@ -1056,7 +1099,7 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 .ukemangler span { font-size: 14.5px; font-weight: 500; color: var(--mat-tekst); }
 
 /* ── Farevarsel fra MET ──
-   Fargen følger MET sitt nivå. Rødt bruker tavlas egen alarmfarge. */
+   Fargen følger MET sitt nivå. Rødt bruker tavlens egen alarmfarge. */
 .farestripe {
   --fv: #C99A06; --fv-tekst: var(--mat-tekst);
   display: flex; align-items: baseline; gap: 12px;
@@ -1079,7 +1122,7 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
   font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: var(--tekst-dus);
 }
 
-/* ── Uka som kommer ──
+/* ── Uken som kommer ──
    En agenda, ikke kort: dagnavn til venstre, det som skiller dagen
    ut i midten, fordelingen til høyre. Hårstrek mellom dagene. */
 .uka-innhold { padding: 6px 18px 30px; max-width: 980px; }
@@ -1552,7 +1595,7 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 /* ══════════════════════════════════════════════════════════
    HØYDE PÅ SMAL SKJERM
    Hele dagen presset inn i telefonhøyde gir 25 px per time.
-   Her får timen fast høyde, og tavla scrolles i begge retninger.
+   Her får timen fast høyde, og tavlen scrolles i begge retninger.
    Overskriftene låses øverst så du ser hvem sin kolonne du er i.
    ══════════════════════════════════════════════════════════ */
 
@@ -1671,6 +1714,12 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 .li-fil input { font-size: 15px; }
 .ss-topp .li-oppsett { margin-left: auto; }
 .ss-tittel { white-space: nowrap; }
+.ha-jeg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--tekst-dus); margin-bottom: 4px; }
+.ha-jeg button { font: inherit; color: var(--tekst); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.ha-jeg button.aktiv { background: var(--tekst); color: var(--panel); border-color: var(--tekst); }
+.ha-side h3 { margin-top: 14px; }
+.op-rad > input.op-ikon.op-ikon { flex: 0 0 52px; text-align: center; }
+.li-rad.ha-ferdig b { color: var(--tekst-dus); text-decoration: line-through; }
 @media (max-width: 480px) {
   .ss-topp { gap: 10px; padding: 12px 14px; }
   .ss-tilbake { padding: 10px 12px; letter-spacing: 0.06em; }
@@ -1680,6 +1729,9 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 .op-rad > input:not([type=hidden]) { flex: 1 1 140px; }
 .op-smal { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--tekst-dus); }
 .op-smal input { width: auto; max-width: 160px; }
+.op-rad[data-liste="husarbeid"] { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.op-rad[data-liste="husarbeid"] select { flex: 1 1 120px; min-width: 0; }
+.op-rad[data-liste="husarbeid"] .op-smal input[type=number] { width: 64px; }
 .op-navn { flex: 1 1 200px; font-weight: 600; }
 .op-legg { align-self: flex-start; }
 
@@ -1811,6 +1863,7 @@ let sb = null;                 // Supabase-klienten
 window.tavleOkt = null;        // innloggingen; skyHoder() bruker token herfra
 let tavlePoster = [];          // det dere legger inn selv
 let tavleOppsett = {};         // oppsettet fra Oppsett-siden
+let husLogg = [];              // husarbeid som er gjort
 let skyKlarLos;
 window.skyKlar = new Promise(los => { skyKlarLos = los; });
 setTimeout(() => skyKlarLos?.(), 4000);   // tavlen venter aldri mer enn fire sekunder
@@ -1823,10 +1876,11 @@ function lesSkylager() {
     const d = JSON.parse(localStorage.getItem(SKYLAGER) || '{}');
     tavlePoster = d.poster || [];
     tavleOppsett = d.oppsett || {};
+    husLogg = d.husarbeid || [];
   } catch (e) { /* tomt lager er greit */ }
 }
 function skrivSkylager() {
-  try { localStorage.setItem(SKYLAGER, JSON.stringify({ poster: tavlePoster, oppsett: tavleOppsett })); }
+  try { localStorage.setItem(SKYLAGER, JSON.stringify({ poster: tavlePoster, oppsett: tavleOppsett, husarbeid: husLogg })); }
   catch (e) { /* full lagring: tavlen virker uten */ }
 }
 
@@ -1892,13 +1946,16 @@ window.hentTavledata = async function () {
   if (!sb || !window.tavleOkt) return null;
   try {
     const f = familieId();
-    const [data, poster, oppsett] = await Promise.all([
+    const loggFra = (() => { const d = new Date(); d.setDate(d.getDate() - 200); return datoNoekkel(d); })();
+    const [data, poster, oppsett, hus] = await Promise.all([
       sb.from('tavle_data').select('navn,innhold').eq('familie', f),
       sb.from('tavle_poster').select('*').eq('familie', f),
-      sb.from('tavle_oppsett').select('innhold').eq('familie', f).maybeSingle()
+      sb.from('tavle_oppsett').select('innhold').eq('familie', f).maybeSingle(),
+      sb.from('tavle_husarbeid').select('id,oppgave,dato,hvem,poeng').eq('familie', f).gte('dato', loggFra)
     ]);
     if (data.error) return null;
     if (!poster.error) tavlePoster = poster.data || [];
+    if (!hus.error) husLogg = hus.data || [];
     if (!oppsett.error) tavleOppsett = oppsett.data?.innhold || {};
     skrivSkylager();
     brukOppsett();
@@ -1917,7 +1974,7 @@ function brukOppsett() {
     Object.assign(STANDARD, JSON.parse(JSON.stringify({
       foreldre: CONFIG.foreldre, henting: CONFIG.henting, frist: CONFIG.rundkjoring?.frist,
       morgendagFra: CONFIG.morgendagFra, tomming: CONFIG.tomming, bursdager: CONFIG.bursdager,
-      premier: CONFIG.premier || []
+      premier: CONFIG.premier || [], husarbeid: CONFIG.husarbeid || []
     })), { lagret: true });
   }
   const o = tavleOppsett || {};
@@ -1928,6 +1985,7 @@ function brukOppsett() {
   CONFIG.tomming = o.tomming || STANDARD.tomming;
   CONFIG.bursdager = o.bursdager || STANDARD.bursdager;
   CONFIG.premier = o.premier || STANDARD.premier;
+  CONFIG.husarbeid = o.husarbeid || STANDARD.husarbeid;
 }
 
 /* ── Poster i dagsvisningen ── */
@@ -1991,12 +2049,182 @@ window.skyVipp = async function (id) {
 };
 
 /* ══════════════════════════════════════════════════════════
+   HUSARBEID — hvem har hva i dag, og hvem som har gjort hva.
+   Ingenting hoper seg opp: hver oppgave står høyst én gang, og en
+   fast oppgave som ble glemt, står som «glemt» bare dagen etter.
+   ══════════════════════════════════════════════════════════ */
+
+const HA_JEG = 'familietavla-jeg';   // hvem som bruker denne telefonen
+const haJeg = () => { try { return localStorage.getItem(HA_JEG) || ''; } catch (e) { return ''; } };
+const haDato = n => { const [a, m, d] = n.split('-').map(Number); return new Date(a, m - 1, d); };
+const haPluss = (n, dager) => { const d = haDato(n); d.setDate(d.getDate() + dager); return datoNoekkel(d); };
+const haForeldre = () => CONFIG.foreldre.map(f => f.id);
+const haGjortPaa = (id, n) => husLogg.find(l => l.oppgave === id && l.dato === n);
+
+function haSist(id, foer) {
+  let sist = null;
+  husLogg.forEach(l => { if (l.oppgave === id && l.dato < foer && (!sist || l.dato > sist)) sist = l.dato; });
+  return sist;
+}
+
+/* Poeng per forelder de 28 dagene før datoen */
+function haPoeng(foer, dager = 28) {
+  const fra = haPluss(foer, -dager);
+  const p = Object.fromEntries(haForeldre().map(id => [id, 0]));
+  husLogg.forEach(l => { if (l.dato >= fra && l.dato < foer && l.hvem in p) p[l.hvem] += Number(l.poeng) || 0; });
+  return p;
+}
+
+/* Planen for antall dager fra og med datoen fra. Fordelingen regnes
+   bare ut fra det som var gjort før fra, så den står stille gjennom
+   dagen selv om noe krysses av. Dagene framover regnes som om alt
+   blir gjort den dagen det står. */
+function haPlan(fra, antall = 1) {
+  const idag = datoNoekkel(new Date());
+  const start = CONFIG.husarbeidStart || idag;
+  const maks = CONFIG.husarbeidMaks || 3;
+  const poeng = haPoeng(fra);
+  const sistSim = {};
+  const ut = [];
+  const oppgaver = [...(CONFIG.husarbeid || [])].filter(o => o.id && o.navn)
+    .sort((a, b) => (a.ukedag ? 0 : Number(a.dager) === 1 ? 1 : 2) - (b.ukedag ? 0 : Number(b.dager) === 1 ? 1 : 2));
+
+  for (let i = 0; i < antall; i++) {
+    const n = haPluss(fra, i);
+    const ukedag = isoDag(haDato(n));
+    const dag = [];
+    let tunge = 0;
+    oppgaver.forEach(o => {
+      const logg = haGjortPaa(o.id, n);
+      let med = !!logg, glemt = false;
+      if (o.ukedag) {
+        const fast = Number(o.ukedag);
+        if (fast === ukedag) med = true;
+        else if (n === idag && i === 0) {
+          const igaar = haPluss(n, -1);
+          if (isoDag(haDato(igaar)) === fast && igaar >= start && !haGjortPaa(o.id, igaar)) { med = true; glemt = true; }
+        }
+      } else {
+        const dager = Math.max(1, Number(o.dager) || 7);
+        const sist = sistSim[o.id] || haSist(o.id, n) || haPluss(start, -1);
+        const forfall = haPluss(sist, dager);
+        if (n >= forfall) {
+          if (!logg && dager > 1 && tunge >= maks) return;   // full dag: kommer i morgen
+          med = true;
+          glemt = dager >= 7 && forfall < n && i === 0;
+        }
+        if (med) sistSim[o.id] = n;
+      }
+      if (!med) return;
+      if (!o.ukedag && Number(o.dager) !== 1 || o.ukedag) tunge++;
+
+      let planlagt = o.hvem;
+      if (o.hvem === 'bytter') {
+        const ids = haForeldre();
+        const lav = Math.min(...ids.map(id => poeng[id]));
+        const kandidater = ids.filter(id => poeng[id] === lav);
+        const dagNr = Math.round(haDato(n) / 86400000);
+        planlagt = kandidater.length === 1 ? kandidater[0] : kandidater[(dagNr + oppgaver.indexOf(o)) % kandidater.length];
+      }
+      if (planlagt in poeng) poeng[planlagt] += Number(o.poeng) || 0;
+      dag.push({ o, hvem: logg ? logg.hvem : planlagt, gjort: !!logg, glemt: glemt && !logg, logg });
+    });
+    ut.push({ n, dag });
+  }
+  return ut;
+}
+
+const haHvemNavn = id => id === 'alle' ? 'alle' : (CONFIG.foreldre.find(f => f.id === id)?.navn || '');
+
+function haChip(r, trykkbar) {
+  const hvem = r.hvem && r.hvem !== 'alle' && r.hvem !== 'hvem' ? ` · ${esc(haHvemNavn(r.hvem))}` : '';
+  const tekst = `${r.glemt ? 'Glemt: ' : ''}${esc(r.o.ikon || '')} ${esc(r.o.navn)}${hvem}`;
+  return trykkbar
+    ? `<button type="button" class="ha-chip${r.gjort ? ' gjort' : ''}${r.glemt ? ' glemt' : ''}" data-ha="${esc(r.o.id)}">${tekst}</button>`
+    : `<span class="ha-chip stille">${tekst}</span>`;
+}
+
+/* Lappen i huskelinjen. Om kvelden, når tavlen viser i morgen, står
+   det som er igjen i dag. Er alt gjort, vises morgendagen. */
+window.skyHusarbeidLapp = function (offset) {
+  if (!(CONFIG.husarbeid || []).length) return null;
+  const idag = datoNoekkel(new Date());
+  const [iDag, iMorgen] = haPlan(idag, 2);
+  let rader = iDag.dag, trykkbar = true, tittel = 'Husarbeid';
+  if (offset >= 1) {
+    rader = iDag.dag.filter(r => !r.gjort);
+    tittel = 'Igjen i dag';
+    if (!rader.length) { rader = iMorgen.dag; trykkbar = false; tittel = 'Husarbeid i morgen'; }
+  }
+  if (!rader.length) return null;
+  return {
+    barn: 'familie', kilde: 'husarbeid', html: true,
+    tekst: `<b class="ha-tittel">${tittel}</b>${rader.map(r => haChip(r, trykkbar)).join('')}`
+  };
+};
+
+async function haLagre(id, hvem) {
+  const o = (CONFIG.husarbeid || []).find(x => x.id === id);
+  if (!o) return;
+  const rad = { familie: familieId(), oppgave: id, dato: datoNoekkel(new Date()), hvem, poeng: Number(o.poeng) || 0 };
+  const midl = { ...rad, id: 'ny-' + Date.now() };
+  husLogg.push(midl);
+  skrivSkylager(); tegnAlt(); window.skyRute?.();
+  if (!sb || !window.tavleOkt) return;
+  const { data, error } = await sb.from('tavle_husarbeid').insert(rad).select('id,oppgave,dato,hvem,poeng').single();
+  husLogg = husLogg.filter(l => l !== midl);
+  if (!error && data) husLogg.push(data);
+  skrivSkylager(); tegnAlt(); window.skyRute?.();
+}
+
+async function haAngre(logg) {
+  husLogg = husLogg.filter(l => l !== logg);
+  skrivSkylager(); tegnAlt(); window.skyRute?.();
+  if (sb && window.tavleOkt && logg.id && !String(logg.id).startsWith('ny-'))
+    await sb.from('tavle_husarbeid').delete().eq('id', logg.id);
+}
+
+/* Trykk på en oppgave: gjort av den som har den. «Den som tar den»
+   spør hvem, med mindre telefonen vet hvem som bruker den.
+   Trykk igjen samme dag: angre. */
+window.haTrykk = function (id, jeg = '') {
+  const idag = datoNoekkel(new Date());
+  const r = haPlan(idag, 1)[0].dag.find(x => x.o.id === id);
+  if (!r) return;
+  if (r.logg) return haAngre(r.logg);
+  if (r.hvem === 'alle') return haLagre(id, 'alle');
+  const hvem = jeg || (r.hvem && r.hvem !== 'hvem' ? r.hvem : '');
+  if (hvem) return haLagre(id, hvem);
+  haVelgHvem(r.o, valgt => haLagre(id, valgt));
+};
+
+function haVelgHvem(o, ferdig) {
+  let boks = document.getElementById('haVelg');
+  if (!boks) {
+    boks = document.createElement('div');
+    boks.id = 'haVelg'; boks.className = 'innlogging';
+    document.body.appendChild(boks);
+  }
+  boks.hidden = false;
+  boks.innerHTML = `<div class="inn-kort ha-velg">
+      <div class="inn-tittel">${esc(o.ikon || '')} ${esc(o.navn)}</div>
+      <p>Hvem gjorde det?</p>
+      <div class="ha-velg-knapper">${CONFIG.foreldre.map(f =>
+        `<button type="button" class="inn-knapp" data-hvem="${esc(f.id)}">${esc(f.navn)}</button>`).join('')}</div>
+      <button type="button" class="inn-senere" data-avbryt>Avbryt</button>
+    </div>`;
+  boks.querySelectorAll('[data-hvem]').forEach(b => b.addEventListener('click', () => { boks.hidden = true; ferdig(b.dataset.hvem); }));
+  boks.querySelector('[data-avbryt]').addEventListener('click', () => { boks.hidden = true; });
+  boks.onclick = e => { if (e.target === boks) boks.hidden = true; };
+}
+
+/* ══════════════════════════════════════════════════════════
    LEGG INN — for telefonen. Husk, frister, påfyll, middager
    og ukefilene, uten GitHub.
    ══════════════════════════════════════════════════════════ */
 
-let liType = 'husk';
-const LI_TYPER = [['husk', 'Husk'], ['frist', 'Frist'], ['pafyll', 'Påfyll'], ['middag', 'Middag'], ['filer', 'Ukefiler']];
+const LI_TYPER = [['husk', 'Husk'], ['frist', 'Frist'], ['pafyll', 'Påfyll'], ['middag', 'Middag'], ['husarbeid', 'Husarbeid'], ['filer', 'Ukefiler']];
+let liType = (() => { try { const t = localStorage.getItem('familietavla-legginn'); return LI_TYPER.some(([id]) => id === t) ? t : 'husk'; } catch (e) { return 'husk'; } })();
 const imorgenN = () => { const d = new Date(); d.setDate(d.getDate() + 1); return datoNoekkel(d); };
 
 function barnValg(medFamilie = true, valgt = '') {
@@ -2047,6 +2275,32 @@ function liListe() {
     <h3>Kommer</h3>${kommer.map(rad).join('') || '<div class="li-tom">Ingen huskepunkter eller middager lagt inn.</div>'}`;
 }
 
+/* Husarbeid på telefonen: dagens oppgaver, resten av uken og poengene */
+function haSide() {
+  const jeg = haJeg();
+  const idag = datoNoekkel(new Date());
+  const plan = haPlan(idag, 7);
+  const hvemTekst = r => r.hvem && r.hvem !== 'hvem' && r.hvem !== 'alle' ? haHvemNavn(r.hvem) : r.hvem === 'alle' ? 'Alle sammen' : 'Den som tar den';
+  const radIdag = r => `<div class="li-rad${r.gjort ? ' ha-ferdig' : ''}"><div><b>${esc(r.o.ikon || '')} ${esc(r.o.navn)}</b>
+      <small>${esc(r.gjort ? (r.hvem === 'alle' ? 'Gjort' : 'Gjort av ' + haHvemNavn(r.hvem)) : (r.glemt ? 'Glemt · ' : '') + hvemTekst(r))}</small></div>
+      <div class="li-knapper"><button data-ha-gjort="${esc(r.o.id)}">${r.gjort ? 'Angre' : 'Gjort'}</button></div></div>`;
+  const daglige = (CONFIG.husarbeid || []).filter(o => Number(o.dager) === 1).map(o => o.navn.toLowerCase());
+  const uke = plan.slice(1).map(d => {
+    const rader = d.dag.filter(r => Number(r.o.dager) !== 1);
+    if (!rader.length) return '';
+    const x = haDato(d.n);
+    return `<div class="li-rad"><div><b>${UKEDAGER[x.getDay()]} ${x.getDate()}.</b><small>${rader.map(r =>
+      esc(r.o.navn) + (r.hvem && r.hvem !== 'alle' && r.hvem !== 'hvem' ? ' · ' + esc(haHvemNavn(r.hvem)) : '')).join(', ')}</small></div></div>`;
+  }).join('');
+  const p = haPoeng(haPluss(idag, 1));
+  return `<div class="ha-jeg"><span>Denne telefonen er</span>${CONFIG.foreldre.map(f =>
+      `<button type="button" data-jeg="${esc(f.id)}" class="${f.id === jeg ? 'aktiv' : ''}">${esc(f.navn)}</button>`).join('')}</div>
+    <h3>I dag</h3>${plan[0].dag.map(radIdag).join('') || '<div class="li-tom">Ingenting i dag.</div>'}
+    <h3>Resten av uken</h3>${uke || '<div class="li-tom">Bare det daglige.</div>'}
+    <p class="li-hjelp">${daglige.length ? `Hver dag: ${esc(daglige.join(' og '))}. ` : ''}Poeng de siste fire ukene: ${
+      CONFIG.foreldre.map(f => `${esc(f.navn)} ${p[f.id] || 0}`).join(', ')}. Oppgavene endres under Oppsett.</p>`;
+}
+
 function tegnLeggInn(melding = '') {
   const side = document.getElementById('legginnside');
   if (!side) return;
@@ -2060,15 +2314,28 @@ function tegnLeggInn(melding = '') {
       ${innlogget ? '' : '<div class="li-varsel">Du må logge inn for å legge inn noe. <button data-logginn>Logg inn</button></div>'}
       <div class="li-typer">${LI_TYPER.map(([id, n]) =>
         `<button data-type="${id}" class="${id === liType ? 'aktiv' : ''}">${n}</button>`).join('')}</div>
+      ${liType === 'husarbeid' ? `<div class="li-skjema ha-side">${haSide()}<div class="li-melding">${esc(melding)}</div></div>` : `
       <form class="li-skjema" id="liSkjema">${liFelter()}
         <button type="submit" class="inn-knapp"${innlogget ? '' : ' disabled'}>${liType === 'filer' ? 'Last opp' : 'Legg inn'}</button>
         <div class="li-melding">${esc(melding)}</div>
       </form>
-      ${liListe()}
+      ${liListe()}`}
       ${innlogget ? '<button class="inn-senere" data-loggut>Logg ut på denne enheten</button>' : ''}
     </div>`;
 
-  side.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => { liType = b.dataset.type; tegnLeggInn(); }));
+  side.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => {
+    liType = b.dataset.type;
+    try { localStorage.setItem('familietavla-legginn', liType); } catch (e) {}
+    tegnLeggInn();
+  }));
+  side.querySelectorAll('[data-jeg]').forEach(b => b.addEventListener('click', () => {
+    try { localStorage.setItem(HA_JEG, b.dataset.jeg); } catch (e) {}
+    tegnLeggInn();
+  }));
+  side.querySelectorAll('[data-ha-gjort]').forEach(b => b.addEventListener('click', () => {
+    if (!window.tavleOkt) return visInnlogging();
+    window.haTrykk(b.dataset.haGjort, haJeg());
+  }));
   side.querySelectorAll('[data-hurtig]').forEach(b => b.addEventListener('click', () => {
     side.querySelector('input[name="tekst"]').value = b.dataset.hurtig;
   }));
@@ -2173,6 +2440,18 @@ function tegnOppsett(melding = '') {
       <label class="op-smal"><input name="stjerner" type="number" min="1" value="${p.stjerner || ''}"> ⭐</label>
       <button type="button" class="slett" data-fjern>Fjern</button></div>`;
 
+  const HVEM_VALG = [...CONFIG.foreldre.map(f => [f.id, f.navn]), ['bytter', 'Bytter'], ['hvem', 'Den som tar den'], ['alle', 'Alle']];
+  const radHus = (h = {}) => `<div class="op-rad" data-liste="husarbeid">
+      <input name="ikon" value="${esc(h.ikon || '')}" placeholder="🧽" class="op-ikon">
+      <input name="navn" value="${esc(h.navn || '')}" placeholder="Oppgave">
+      <select name="hvem">${HVEM_VALG.map(([v, n]) => `<option value="${v}"${v === (h.hvem || 'bytter') ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <select name="ukedag"><option value="0">ingen fast dag</option>${UKEDAG_VALG.map(([v, n]) =>
+        `<option value="${v}"${v === Number(h.ukedag) ? ' selected' : ''}>hver ${n}</option>`).join('')}</select>
+      <label class="op-smal">ellers hver<input name="dager" type="number" min="1" max="365" value="${h.dager || ''}">. dag</label>
+      <label class="op-smal"><input name="poeng" type="number" min="0" max="3" value="${h.poeng ?? 1}"> poeng</label>
+      <input type="hidden" name="id" value="${esc(h.id || '')}">
+      <button type="button" class="slett" data-fjern>Fjern</button></div>`;
+
   side.innerHTML = `<div class="ss-topp">
       <button class="ss-tilbake" data-tilbake><span class="pil">←</span> Legg inn</button>
       <span class="ss-tittel">Oppsett</span>
@@ -2202,6 +2481,12 @@ function tegnOppsett(melding = '') {
       <div id="opBursdager">${(CONFIG.bursdager || []).map(radBursdag).join('')}</div>
       <button type="button" class="op-legg" data-ny="bursdager">Legg til bursdag</button>
 
+      <h3>Husarbeid</h3>
+      <p class="li-hjelp">Fast dag, eller hvor mange dager det går før oppgaven kommer igjen. «Bytter» går til den
+        av dere som har færrest poeng de siste fire ukene.</p>
+      <div id="opHusarbeid">${(CONFIG.husarbeid || []).map(radHus).join('')}</div>
+      <button type="button" class="op-legg" data-ny="husarbeid">Legg til oppgave</button>
+
       <h3>Premier for stjerner</h3>
       <div id="opPremier">${(CONFIG.premier || []).map(radPremie).join('')}</div>
       <button type="button" class="op-legg" data-ny="premier">Legg til premie</button>
@@ -2212,7 +2497,7 @@ function tegnOppsett(melding = '') {
 
   side.querySelector('[data-tilbake]')?.addEventListener('click', () => { location.hash = 'legginn'; });
   side.querySelectorAll('[data-ny]').forEach(b => b.addEventListener('click', () => {
-    const maal = { tomming: ['opTomming', radTomming], bursdager: ['opBursdager', radBursdag], premier: ['opPremier', radPremie] }[b.dataset.ny];
+    const maal = { tomming: ['opTomming', radTomming], bursdager: ['opBursdager', radBursdag], premier: ['opPremier', radPremie], husarbeid: ['opHusarbeid', radHus] }[b.dataset.ny];
     document.getElementById(maal[0]).insertAdjacentHTML('beforeend', maal[1]());
     kobleFjern();
   }));
@@ -2233,7 +2518,13 @@ async function opLagre(e) {
     morgendagFra: Number(skjema.querySelector('[name="morgendagFra"]').value),
     tomming: liste('tomming').filter(t => t.navn).map(t => ({ ...t, ukedag: Number(t.ukedag), hverUke: t.hverUke || 1, fra: t.fra || undefined })),
     bursdager: liste('bursdager').filter(b => b.navn && b.fodt),
-    premier: liste('premier').filter(p => p.navn && p.stjerner > 0)
+    premier: liste('premier').filter(p => p.navn && p.stjerner > 0),
+    husarbeid: liste('husarbeid').filter(h => h.navn).map((h, i) => {
+      const id = h.id || h.navn.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-').replace(/^-|-$/g, '') || 'oppgave-' + i;
+      const ukedag = Number(h.ukedag);
+      return { id, navn: h.navn, ikon: h.ikon, hvem: h.hvem, poeng: Math.max(0, Math.min(3, Number(h.poeng) || 0)),
+        ...(ukedag ? { ukedag } : { dager: Math.max(1, Number(h.dager) || 7) }) };
+    })
   };
   const { error } = await sb.from('tavle_oppsett').upsert(
     { familie: familieId(), innhold, oppdatert: new Date().toISOString() }, { onConflict: 'familie' });
@@ -2417,7 +2708,7 @@ const UKEDAGER = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lør
 const DAGNAVN  = ['', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag'];
 
 /* En frist til torsdag betyr at leksen gjøres onsdag kveld.
-   Derfor sier tavla "i kveld" dagen før, ikke "til torsdag". */
+   Derfor sier tavlen "i kveld" dagen før, ikke "til torsdag". */
 /* Lekser kan skrives som ren tekst eller som objekt med egen id.
    Uten id lages en av ukenummer og plassering — stabil så lenge
    rekkefølgen i filen ikke endres. */
@@ -2530,7 +2821,7 @@ let kalenderFeil = null;
 
 /* ── Mellomlager ──────────────────────────────────────────
    Siste vellykkede henting legges i lokal lagring. Da tegnes
-   tavla med én gang ved oppstart, og den står med gårsdagens
+   tavlen med én gang ved oppstart, og den står med gårsdagens
    data i stedet for blank side hvis nettet faller ut. */
 const DATANOEKKEL = 'familietavla-data';
 
@@ -2552,7 +2843,7 @@ function skrivDatalager() {
       kalender: kalenderFil, aks: aksFil, lekser: lekseFil, stengt: stengtFil,
       manuelt: manueltFil, middager: middagFil, paaminnelser: paaminnelserFil
     }));
-  } catch (e) { /* full eller blokkert lagring: tavla virker uten */ }
+  } catch (e) { /* full eller blokkert lagring: tavlen virker uten */ }
 }
 
 /* Mangler filen (404), er den borte med vilje. Får vi ikke kontakt
@@ -2607,7 +2898,7 @@ async function hentKalenderfil() {
 }
 
 /* Når hentet roboten kalenderen sist? Varsler bare i tidsrommet
-   roboten faktisk skal kjøre, ellers ville tavla mase hver morgen. */
+   roboten faktisk skal kjøre, ellers ville tavlen mase hver morgen. */
 function kalenderForeldet() {
   const generert = kalenderFil?.generert ? new Date(kalenderFil.generert) : null;
   if (!generert || isNaN(generert)) return null;
@@ -3033,6 +3324,10 @@ function byggDag(offset = dagOffset) {
 
   // Frister, påfyll og huskepunkter fra Legg inn, rett etter krasjene
   foran.push(...(window.skyHusklapper?.(dato, offset) || []));
+
+  // Husarbeidet, samlet i én lapp
+  const husarbeid = window.skyHusarbeidLapp?.(offset);
+  if (husarbeid) foran.push(husarbeid);
 
   /* Fordelingen. Ikke fordelt: lappen står hele dagen og kan trykkes.
      Fordelt: står om morgenen og kvelden før, siden hentestrekene
@@ -3616,7 +3911,7 @@ function tegnHusk(husk) {
   if (!husk.length) { boks.innerHTML = '<span class="husk-tom">Ingenting spesielt</span>'; return; }
   boks.innerHTML = husk.map(h => {
     const b = finnBarn(h.barn);
-    const merke = ['ai', 'senere', 'middag', 'kollisjon', 'handling'].includes(h.kilde) ? ' ' + h.kilde : '';
+    const merke = ['ai', 'senere', 'middag', 'kollisjon', 'handling', 'husarbeid'].includes(h.kilde) ? ' ' + h.kilde : '';
     const farge = ['middag', 'kollisjon'].includes(h.kilde) ? '' : ` style="--f:${b?.farge || 'var(--tekst-dus)'}"`;
     const handling = h.handling
       ? ` role="button" data-handling="${h.handling}"${h.id ? ` data-id="${h.id}"` : ''}` : '';
@@ -3634,6 +3929,8 @@ function tegnHusk(husk) {
   boks.querySelector('[data-handling="uka"]')?.addEventListener('click', () => aapneUka());
   boks.querySelectorAll('[data-handling="sky"]').forEach(el =>
     el.addEventListener('click', () => window.skyVipp?.(el.dataset.id)));
+  boks.querySelectorAll('[data-ha]').forEach(el =>
+    el.addEventListener('click', () => window.haTrykk?.(el.dataset.ha)));
   boks.querySelector('[data-handling="rundkjoring"]')?.addEventListener('click', () => {
     if (!sisteData) return;
     vipp('familie', 'rundkjoring', sisteData.noekkel);
@@ -4155,7 +4452,7 @@ function tegnStjerneside() {
 
   if (!lagringVirker && !skyVirker) {
     html += `<div class="ss-melding">Stjernene kan ikke lagres her.
-      Åpne tavla i Safari eller Chrome i stedet for i en innebygd visning.</div>`;
+      Åpne tavlen i Safari eller Chrome i stedet for i en innebygd visning.</div>`;
     side.innerHTML = html;
     document.getElementById('ssTilbake')?.addEventListener('click', tilbakeFraStjerner);
     return;
@@ -4435,7 +4732,7 @@ function tegnLekseside() {
 /* ══════════════════════════════════════════════════════════
    UKEN SOM KOMMER
    Søndagsoppsummeringen. Samler det dere må ordne og det som skiller
-   hver dag ut, på én side. Har egen adresse, #uka, som stjernene.
+   hver dag ut, på én side. Har egen adresse, #uken, som stjernene.
    ══════════════════════════════════════════════════════════ */
 
 let ukaOffset = 0;
@@ -4747,7 +5044,7 @@ try {
   if (lagret) temaValg = lagret;
 } catch (e) {}
 
-/* Fullskjerm. Støttes ikke på iPhone og er unødvendig når tavla
+/* Fullskjerm. Støttes ikke på iPhone og er unødvendig når tavlen
    åpnes fra Hjem-skjermen, så knappen skjules der den ikke virker. */
 (function () {
   const knapp = document.getElementById('knappFullskjerm');
