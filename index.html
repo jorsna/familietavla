@@ -2136,9 +2136,9 @@ function haPlan(fra, antall = 1) {
 
 const haHvemNavn = id => id === 'alle' ? 'alle' : (CONFIG.foreldre.find(f => f.id === id)?.navn || '');
 
+/* På tavlen står bare oppgaven, uten navn. Hvem som har hva, står på telefonen. */
 function haChip(r, trykkbar) {
-  const hvem = r.hvem && r.hvem !== 'alle' && r.hvem !== 'hvem' ? ` · ${esc(haHvemNavn(r.hvem))}` : '';
-  const tekst = `${r.glemt ? 'Glemt: ' : ''}${esc(r.o.ikon || '')} ${esc(r.o.navn)}${hvem}`;
+  const tekst = `${r.glemt ? 'Glemt: ' : ''}${esc(r.o.ikon || '')} ${esc(r.o.navn)}`;
   return trykkbar
     ? `<button type="button" class="ha-chip${r.gjort ? ' gjort' : ''}${r.glemt ? ' glemt' : ''}" data-ha="${esc(r.o.id)}">${tekst}</button>`
     : `<span class="ha-chip stille">${tekst}</span>`;
@@ -2152,7 +2152,9 @@ window.skyHusarbeidLapp = function (offset) {
   const [iDag, iMorgen] = haPlan(idag, 2);
   let rader = iDag.dag, trykkbar = true, tittel = 'Husarbeid';
   if (offset >= 1) {
-    rader = iDag.dag.filter(r => !r.gjort);
+    // Om kvelden: det som er igjen i dag. Ellers, eller når alt er gjort: morgendagen.
+    const kveld = typeof naaDesimal === 'function' && naaDesimal() >= (CONFIG.morgendagFra || 18);
+    rader = kveld ? iDag.dag.filter(r => !r.gjort) : [];
     tittel = 'Igjen i dag';
     if (!rader.length) { rader = iMorgen.dag; trykkbar = false; tittel = 'Husarbeid i morgen'; }
   }
@@ -2184,16 +2186,16 @@ async function haAngre(logg) {
     await sb.from('tavle_husarbeid').delete().eq('id', logg.id);
 }
 
-/* Trykk på en oppgave: gjort av den som har den. «Den som tar den»
-   spør hvem, med mindre telefonen vet hvem som bruker den.
-   Trykk igjen samme dag: angre. */
+/* Trykk på en oppgave. Telefonen vet hvem som bruker den. På tavlen
+   går oppgaver med fast person rett til den personen; de andre
+   spør hvem som gjorde det. Trykk igjen samme dag: angre. */
 window.haTrykk = function (id, jeg = '') {
   const idag = datoNoekkel(new Date());
   const r = haPlan(idag, 1)[0].dag.find(x => x.o.id === id);
   if (!r) return;
   if (r.logg) return haAngre(r.logg);
   if (r.hvem === 'alle') return haLagre(id, 'alle');
-  const hvem = jeg || (r.hvem && r.hvem !== 'hvem' ? r.hvem : '');
+  const hvem = jeg || (haForeldre().includes(r.o.hvem) ? r.o.hvem : '');
   if (hvem) return haLagre(id, hvem);
   haVelgHvem(r.o, valgt => haLagre(id, valgt));
 };
