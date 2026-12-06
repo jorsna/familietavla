@@ -3081,6 +3081,16 @@ function tegnFarevarsel() {
    Lagres som oppgavene leverer-jorgen / leverer-ida på familien i
    Supabase, samme vei som stjernene. Gir ingen stjerner. */
 const forelder = id => CONFIG.foreldre.find(f => f.id === id);
+
+/* Hvem en voksenavtale gjelder: kalenderen den kom fra, eller et
+   navn i tittelen (Ida, Jørgen, Mamma, Pappa). null uten navn. */
+function avtaleEier(p) {
+  if (p.forelder) return p.forelder;
+  const t = (p.tittel || '').toLowerCase();
+  const ord = n => new RegExp(`(^|[^a-zæøå])${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-zæøå]|$)`).test(t);
+  const treff = CONFIG.foreldre.filter(f => [f.navn, f.forBarna].filter(Boolean).some(ord));
+  return treff.length === 1 ? treff[0].id : null;
+}
 const annenForelder = id => CONFIG.foreldre.find(f => f.id !== id);
 
 function fordelingFor(noekkel, isoUkedag) {
@@ -3292,7 +3302,10 @@ function byggDag(offset = dagOffset) {
   const henter = leverer ? annenForelder(leverer) : null;
   const hentinger = [];
   const kollisjoner = [];
-  const voksenAvtaler = poster.filter(p => p.barn === 'familie' && p.start && p.slutt);
+  /* En avtale med navn («Jobbmøte – Ida») krasjer bare når det er
+     den personen som skal hente. Uten navn vet vi ikke, og da varsles det. */
+  const voksenAvtaler = poster.filter(p => p.barn === 'familie' && p.start && p.slutt)
+    .filter(p => { const eier = avtaleEier(p); return !eier || (henter && eier === henter.id); });
 
   (CONFIG.henting || []).forEach(h => {
     const barn = h.barn.filter(id =>
