@@ -50,7 +50,22 @@ jobs:
             echo "scripts/paaminnelser.mjs finnes ikke. Hopper over."
           fi
 
+      # Kalenderen lagres i Supabase, der bare familien slipper til
+      # etter innlogging. Trenger secretene SUPABASE_URL og
+      # SUPABASE_SERVICE_KEY. Mangler de, hoppes steget over.
+      - name: Lagre i Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FAMILIE_ID: 49e68d5a-31ca-46db-8951-40c225eccf11
+        run: node scripts/til-supabase.mjs
+
       # ────────────────────────────────────────────────────────────
+      # OVERGANG: Så lenge variabelen PUBLISER_GITHUB ikke er satt
+      # til «nei», publiseres dataene også på data-branchen som før.
+      # Når tavlen virker med innlogging: Settings → Secrets and
+      # variables → Actions → Variables → New: PUBLISER_GITHUB = nei.
+      #
       # Datafilene legges på en egen branch, ikke på main.
       # Da starter de ingen Pages-publisering, og opplastingene
       # dine slipper å stå i kø bak dem.
@@ -60,6 +75,7 @@ jobs:
       # manuelt.json — blir stående urørt.
       # ────────────────────────────────────────────────────────────
       - name: Publiser til data-branchen
+        if: ${{ vars.PUBLISER_GITHUB != 'nei' }}
         run: |
           REPO="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
 
