@@ -26,7 +26,7 @@ const TIDSSONE = 'Europe/Oslo';
    tekst. Peker du Spond mot en egen kalender, blir kilden nøkkelen. */
 const FEEDER = [
   { navn: 'familie',   url: process.env.ICAL_FAMILIE,   type: 'google' },
-  { navn: 'jorgen',    url: process.env.ICAL_JORGEN,    type: 'google' },
+  { navn: 'jorgen',    url: process.env.ICAL_JORGEN,    type: 'google', forelder: 'jorgen' },
   { navn: 'sofia',     url: process.env.ICAL_SOFIA_SPOND, type: 'google', barn: 'sofia' },
   { navn: 'sebastian', url: process.env.ICAL_SEBASTIAN, type: 'mykid' },
   { navn: 'ellie',     url: process.env.ICAL_ELLIE,     type: 'mykid' }
@@ -74,6 +74,24 @@ const MATMOENSTRE = [
   /\bpizza\b/i,
   /grilling/i
 ];
+
+/* Hvem som la inn en avtale i familiekalenderen. Google skriver en
+   arrangør i kalenderfilen; navnet eller e-posten sammenlignes med
+   ordene her. Bare hvem det er lagres, aldri e-posten. Er arrangøren
+   selve kalenderen, vet vi ikke hvem som la den inn. */
+const FORELDRE_ORD = { ida: ['ida'], jorgen: ['jorgen', 'jørgen'] };
+function finnForelder(ev) {
+  const o = ev.organizer;
+  if (!o) return { type: 'ingen' };
+  const cn = (typeof o === 'object' ? o.params?.CN : '') || '';
+  const epost = String(typeof o === 'object' ? o.val : o).replace(/^mailto:/i, '').toLowerCase();
+  if (epost.endsWith('calendar.google.com')) return { type: 'kalender' };
+  const tekst = `${cn} ${epost.split('@')[0]}`.toLowerCase();
+  for (const [id, ord] of Object.entries(FORELDRE_ORD)) {
+    if (ord.some(w => tekst.includes(w))) return { type: 'forelder', id };
+  }
+  return { type: 'annen' };
+}
 
 const IGNORER = [/^månedstema/i, /^ukas hjelpere/i];
 const STENGT  = [/planleggingsdag/i, /stengt/i];
@@ -174,6 +192,7 @@ async function main() {
 
   const raa = [];
   const stengteDager = [];
+  const arrangoerer = {};   // telling for loggen: hvem står som arrangør i familiekalenderen
 
   for (const feed of FEEDER) {
     let data;
@@ -226,8 +245,17 @@ async function main() {
         if (forekomst.start >= tilPlan) continue;
         const kunHovedpunkt = forekomst.start >= til;
 
+        let forelder = feed.forelder || null;
+        if (feed.navn === 'familie') {
+          const f = finnForelder(kilde);
+          const navn = f.type === 'forelder' ? f.id : f.type;
+          arrangoerer[navn] = (arrangoerer[navn] || 0) + 1;
+          if (f.type === 'forelder') forelder = f.id;
+        }
+
         for (const barn of mottakere) {
           raa.push({
+            forelder,
             kunHovedpunkt,
             feedtype: feed.type,
             barn,
@@ -286,6 +314,7 @@ async function main() {
       kilde: p.feedtype === 'mykid' ? 'mykid' : 'kalender'
     };
     if (p.sted) post.sted = p.sted;
+    if (p.forelder && p.barn === 'familie') post.forelder = p.forelder;
 
     if (p.heldags) {
       post.heldags = true;
@@ -339,6 +368,8 @@ async function main() {
   console.log(`Skrev ${antall} hendelser fordelt på ${Object.keys(dager).length} dager.`);
   console.log(`Fjernet ${raa.length - unike.length} duplikater.`);
   console.log(`Fant ${stengt.length} stengte dager de neste ${VID_VINDU} dagene.`);
+  console.log('Arrangør i familiekalenderen: ' + (Object.entries(arrangoerer)
+    .map(([k, v]) => `${k} ${v}`).join(', ') || 'ingen avtaler'));
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
