@@ -52,6 +52,12 @@ const CONFIG = {
   // Etter dette klokkeslettet åpner tavla på morgendagen
   morgendagFra: 18,
 
+  /* Har noen trykket seg til en annen visning, går tavlen tilbake til
+     standard (i dag, eller i morgen etter morgendagFra) etter så mange
+     minutter uten trykk. 0 slår det av. Stjerner, lekser og
+     oppsummeringen har egne sider og røres ikke. */
+  tilbakeEtterMin: 10,
+
   /* ── Oppgaver og stjerner ──────────────────────────────
      naar: 'hjem' vises fra ettermiddagen, 'middag' fra middagstid,
      'alltid' hele dagen. Rekkefølgen er den de vises i.
@@ -205,6 +211,15 @@ const CONFIG = {
   oppsummeringFra: 16,
 
   skolebarn: ['sofia'],
+
+  /* Skole, AKS eller fritid for Sofias avtaler. Ord i tittelen avgjør
+     først, ellers tidspunktet mot skole- og AKS-rammen. Etter AKS og i
+     helgen er det fritid. I manuelt.json kan en hendelse få
+     "arena": "skole" | "aks" | "fritid" for å overstyre. */
+  arenaOrd: {
+    aks:   /\bAKS\b/i,
+    skole: /\b2C\b|klasse|trinn|\bskolen?\b|foreldremøte|utviklingssamtale/i
+  },
   skolefri: [
     { fra: '2026-12-21', til: '2027-01-01', navn: 'Juleferie' },
     { fra: '2027-02-22', til: '2027-02-26', navn: 'Vinterferie' },
@@ -742,6 +757,32 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
   position: absolute; top: 5px; right: 6px;
   width: 4px; height: 4px; border-radius: 50%;
   background: var(--f); opacity: 0.5;
+}
+
+/* ── Skole, AKS og fritid ──
+   Samme farge, for det er fortsatt Sofia. Flaten sier hvor hun er:
+   skole er hel tone, AKS skrå striper, fritid hvit med kant rundt.
+   Står etter .spesiell, så den vinner over bakgrunnen der. */
+.post.arena-aks {
+  background:
+    repeating-linear-gradient(135deg,
+      color-mix(in srgb, var(--f) 20%, transparent) 0 6px, transparent 6px 12px),
+    color-mix(in srgb, var(--f) 9%, var(--panel));
+}
+.post.arena-fritid {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--f) 70%, transparent);
+}
+.arena-merke { font-weight: 700; color: color-mix(in srgb, var(--f) 80%, var(--tekst)); }
+
+.ue.arena-aks, .ue.arena-fritid { padding: 3px 5px 3px 7px; border-radius: 0 4px 4px 0; }
+.ue.arena-aks {
+  background: repeating-linear-gradient(135deg,
+    color-mix(in srgb, var(--f) 16%, transparent) 0 5px, transparent 5px 10px);
+}
+.ue.arena-fritid {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--f) 55%, transparent);
 }
 
 .post.ferdig { opacity: 0.3; }
@@ -1847,6 +1888,21 @@ function rammerFor(id, dato) {
   return RAMMER[id]?.[dato.getDay()] || [];
 }
 
+/* ── Skole, AKS eller fritid ── */
+function arenaFor(p, dato) {
+  if (['skole', 'aks', 'fritid'].includes(p.arena)) return p.arena;
+  const ord = CONFIG.arenaOrd || {};
+  if (ord.aks?.test(p.tittel)) return 'aks';
+  if (ord.skole?.test(p.tittel)) return 'skole';
+  const r = rammerFor(p.barn, dato);
+  const skole = r.find(x => x.tittel === 'Skole'), aks = r.find(x => x.tittel === 'AKS');
+  const t = tilDesimal(p.start);
+  if (skole && t >= tilDesimal(skole.start) && t < tilDesimal(skole.slutt)) return 'skole';
+  if (aks && t >= tilDesimal(aks.start) - 0.01 && t < tilDesimal(aks.slutt)) return 'aks';
+  return 'fritid';
+}
+const ARENANAVN = { aks: 'AKS', fritid: 'Fritid' };
+
 /* ── Tømming ──
    Hvilke tømminger faller på denne datoen. Ukene telles fra fra-datoen,
    så «hver fjerde uke» holder seg riktig over nyttår. */
@@ -2037,7 +2093,7 @@ function byggDag(offset = dagOffset) {
     dagensRammer.forEach(r => rammer.push({ ...r, barn: id }));
 
     const fag = (dagensRammer.length ? (FAGPLAN[id]?.[ukedag] || []) : [])
-      .map(f => ({ ...f, type: f.viktig ? 'spesiell' : 'okt' }));
+      .map(f => ({ ...f, type: f.viktig ? 'spesiell' : 'okt', arena: 'skole' }));
 
     const aksUke = aksFil?.[String(uke)]?.[String(ukedag)] || [];
     const aksIdag = (id === 'sofia' && dagensRammer.length ? aksUke : [])
@@ -2046,7 +2102,7 @@ function byggDag(offset = dagOffset) {
         tittel,
         start: CONFIG.aksTider[i]?.[0],
         slutt: CONFIG.aksTider[i]?.[1],
-        type: 'okt'
+        type: 'okt', arena: 'aks'
       }))
       .filter(a => a.start);
 
@@ -2062,6 +2118,12 @@ function byggDag(offset = dagOffset) {
     const beholdt = faste.filter(f => !dagensForBarn.some(d => overlapper(f, d)));
 
     poster = poster.concat(beholdt, dagensForBarn);
+  });
+
+  poster.forEach(p => {
+    if (CONFIG.skolebarn?.includes(p.barn) && !p.heldags && p.start && p.type !== 'rutine') {
+      p.arena = arenaFor(p, dato);
+    }
   });
 
   /* Alt som ligger utenfor tidsvinduet tegnes ikke, men skal ikke
@@ -2582,7 +2644,7 @@ function lagPost(p) {
   const hoyde = posisjon(slutt) - posisjon(start);
 
   const el = document.createElement('div');
-  el.className = 'post ' + (p.type || 'okt');
+  el.className = 'post ' + (p.type || 'okt') + (p.arena ? ' arena-' + p.arena : '');
   el.dataset.start = start;
   el.dataset.slutt = slutt;
   el.style.top = posisjon(start) + '%';
@@ -2602,7 +2664,7 @@ function lagPost(p) {
 
   el.innerHTML = `
     <div class="p-tittel">${esc(p.tittel)}</div>
-    <div class="p-meta">${esc(meta)}</div>
+    <div class="p-meta">${ARENANAVN[p.arena] ? `<b class="arena-merke">${ARENANAVN[p.arena]}</b> · ` : ''}${esc(meta)}</div>
     ${p.kilde === 'mykid' ? '<div class="merke"></div>' : ''}`;
 
   return el;
@@ -2732,6 +2794,12 @@ function tegnDato() {
 /* ── Klokke og nattmodus ── */
 
 let sisteDatoNokkel = null;
+let sisteTime = null;
+let sisteTrykk = Date.now();
+document.addEventListener('pointerdown', () => { sisteTrykk = Date.now(); }, { passive: true });
+
+const standardOffset = () => new Date().getHours() >= CONFIG.morgendagFra ? 1 : 0;
+const ingenSideAapen = () => !location.hash || location.hash === '#';
 
 function oppdaterKlokke() {
   const n = new Date();
@@ -2746,6 +2814,26 @@ function oppdaterKlokke() {
     last();
   }
   sisteDatoNokkel = noekkel;
+
+  /* Kl. 18 hopper dagsvisningen til i morgen av seg selv. Før gjaldt
+     det bare når siden ble lastet etter 18, og iPaden står jo åpen. */
+  const time = n.getHours();
+  if (sisteTime !== null && sisteTime < CONFIG.morgendagFra && time >= CONFIG.morgendagFra
+      && visning === 'dag' && dagOffset === 0 && ingenSideAapen()) {
+    dagOffset = 1;
+    tegnAlt();
+  }
+  sisteTime = time;
+
+  // Tilbake til standardvisningen når ingen har rørt tavlen på en stund
+  if (CONFIG.tilbakeEtterMin && ingenSideAapen()
+      && Date.now() - sisteTrykk > CONFIG.tilbakeEtterMin * 60000
+      && (visning !== 'dag' || dagOffset !== standardOffset())) {
+    visning = 'dag';
+    dagOffset = standardOffset();
+    ukeOffset = 0;
+    tegnAlt();
+  }
 
   if (sisteData) tegnNaaLinje();
 }
@@ -2850,7 +2938,8 @@ function tegnUke() {
           heldags.map(h =>
             `<div class="ue ${h.stengt ? 'stengt' : ''}" style="--f:${barn.farge}">${esc(h.tittel)}</div>`).join('')
           + poster.map(p =>
-            `<div class="ue" style="--f:${barn.farge}">${esc(p.tittel)}<small>${esc(p.start)}</small></div>`).join('')
+            `<div class="ue${p.arena ? ' arena-' + p.arena : ''}" style="--f:${barn.farge}">${esc(p.tittel)}`
+            + `<small>${ARENANAVN[p.arena] ? ARENANAVN[p.arena] + ' · ' : ''}${esc(p.start)}</small></div>`).join('')
           + krasj + tom;
 
         html += `<div class="${cellKlasse(dag)}">${innhold}</div>`;
@@ -3521,7 +3610,7 @@ function tegnUka() {
       .filter(p => p.type === 'spesiell' || (p.kilde !== 'fast' && p.kilde !== 'mykid'))
       .sort((a, b) => tilDesimal(a.start) - tilDesimal(b.start))
       .forEach(p => linjer.push(`<div class="uka-post" style="--f:${farge(p.barn)}"><i></i>`
-        + `<b>${esc(p.start)}</b><span>${esc(p.tittel)}</span></div>`));
+        + `<b>${esc(p.start)}</b><span>${ARENANAVN[p.arena] ? ARENANAVN[p.arena] + ': ' : ''}${esc(p.tittel)}</span></div>`));
 
     (data.kollisjoner || []).forEach(k => linjer.push(`<div class="uka-post krasj"><i></i>`
       + `<span>Krasjer med henting: ${esc(k.avtale.tittel)}</span></div>`));
