@@ -186,7 +186,7 @@ const CONFIG = {
      andre henter — ett valg per dag holder. Fordeles i ukesvisningen.
      Fast mønster kan legges inn med ISO-ukedag, for eksempel
      { 1: 'jorgen', 3: 'jorgen' }, og da trykker dere bare på unntakene. */
-  foreldre: [ { id: 'jorgen', navn: 'Jørgen' }, { id: 'ida', navn: 'Ida' } ],
+  foreldre: [ { id: 'jorgen', navn: 'Jørgen', forBarna: 'Pappa' }, { id: 'ida', navn: 'Ida', forBarna: 'Mamma' } ],
   fordelingStandard: {},
 
   /* Skolens ferier og fridager, Oslo-skoleruta 2026/2027
@@ -1595,6 +1595,146 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
   .p-meta { font-size: 11px; }
   .post.smal .p-tittel { font-size: 13.5px; }
 }
+/* ── Innlogging ── */
+.innlogging {
+  position: fixed; inset: 0; z-index: 120;
+  display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  backdrop-filter: blur(6px);
+}
+.innlogging[hidden] { display: none; }
+.inn-kort {
+  width: min(420px, 100%); display: flex; flex-direction: column; gap: 12px;
+  padding: 26px; border-radius: 14px; background: var(--panel);
+  box-shadow: 0 10px 40px rgba(20, 16, 10, 0.18);
+}
+.inn-tittel { font-family: 'Anton', Impact, sans-serif; font-size: 28px; text-transform: uppercase; letter-spacing: 0.03em; }
+.inn-kort p, .li-hjelp { font-size: 15px; color: var(--tekst-dus); line-height: 1.4; }
+.inn-kort label, .li-skjema label {
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: 14px; font-weight: 600; color: var(--tekst-dus);
+}
+.inn-kort input, .li-skjema input, .li-skjema select, .op-skjema input, .op-skjema select, .premie-annet input {
+  font: inherit; font-size: 17px; font-weight: 500; color: var(--tekst);
+  padding: 11px 12px; border-radius: 9px; border: 1.5px solid var(--line);
+  background: var(--ink); min-width: 0;
+}
+.inn-kort input:focus, .li-skjema input:focus, .li-skjema select:focus, .op-skjema input:focus {
+  outline: 2px solid color-mix(in srgb, var(--naa) 60%, transparent); outline-offset: 1px;
+}
+.inn-feil { color: var(--naa-tekst); font-weight: 600; min-height: 1em; }
+.inn-knapp {
+  font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+  padding: 13px; border: none; border-radius: 10px;
+  background: var(--tekst); color: var(--ink);
+}
+.inn-knapp:disabled { opacity: 0.4; cursor: default; }
+.inn-senere {
+  font: inherit; font-size: 15px; cursor: pointer; padding: 10px;
+  background: transparent; border: none; color: var(--tekst-dus); text-decoration: underline;
+}
+
+/* ── Legg inn og Oppsett ──
+   Laget for telefonen først: én kolonne, store trykkflater. */
+.li-innhold { padding: 14px 18px 40px; max-width: 760px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.li-innhold h3 {
+  font-family: 'Anton', Impact, sans-serif; font-size: 14px; letter-spacing: 0.13em;
+  text-transform: uppercase; color: var(--tekst-dus); margin-top: 14px;
+}
+.li-typer { display: flex; gap: 6px; flex-wrap: wrap; }
+.li-typer button, .li-hurtig button, .bp-velg button {
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--panel); color: var(--tekst);
+}
+.li-typer button.aktiv { background: var(--tekst); color: var(--ink); border-color: var(--tekst); }
+.li-hurtig { display: flex; gap: 6px; flex-wrap: wrap; }
+.li-hurtig button { font-size: 14px; padding: 7px 12px; }
+.li-skjema { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background: var(--panel); }
+.li-melding { font-size: 14px; font-weight: 600; color: var(--tekst-dus); min-height: 1em; }
+.li-varsel { padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--mat) 16%, var(--panel)); font-weight: 600; }
+.li-varsel button { margin-left: 8px; font: inherit; font-weight: 700; padding: 6px 12px; border-radius: 8px; border: none; background: var(--tekst); color: var(--ink); cursor: pointer; }
+.li-rad {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15.5px;
+}
+.li-rad b { font-weight: 700; margin-right: 4px; }
+.li-rad small { display: block; color: var(--tekst-dus); font-size: 13px; margin-top: 2px; }
+.li-knapper { display: flex; gap: 6px; flex-shrink: 0; }
+.li-knapper button, .op-rad .slett, .op-legg {
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  padding: 7px 11px; border-radius: 8px; border: 1.5px solid var(--line);
+  background: var(--panel); color: var(--tekst);
+}
+.li-knapper .slett, .op-rad .slett { color: var(--naa-tekst); }
+.li-tom { font-size: 14px; color: var(--tekst-dus); }
+.li-fil input { font-size: 15px; }
+.ss-topp .li-oppsett { margin-left: auto; }
+
+.op-rad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; }
+.op-rad > input:not([type=hidden]) { flex: 1 1 140px; }
+.op-smal { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--tekst-dus); }
+.op-smal input { width: auto; max-width: 160px; }
+.op-navn { flex: 1 1 200px; font-weight: 600; }
+.op-legg { align-self: flex-start; }
+
+/* ── Bildeplan ──
+   Store ruter i rekkefølge, venstre til høyre, slik barnehagene
+   gjør det. Det som er over, blekner. */
+.bp-velg { display: flex; gap: 6px; margin-left: auto; }
+.bp-velg button { color: var(--f); }
+.bp-velg button.aktiv { background: var(--f); color: var(--ink); border-color: var(--f); }
+.bp-ruter {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 14px; padding: 18px;
+}
+.bp-rute {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; min-height: 180px; padding: 16px 10px; border-radius: 18px; text-align: center;
+  background: color-mix(in srgb, var(--f) 13%, var(--panel));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--f) 30%, transparent);
+}
+.bp-bilde { font-size: 64px; line-height: 1; }
+.bp-yr .yr { width: 76px; height: 76px; }
+.bp-tekst { font-size: 17px; font-weight: 700; line-height: 1.2; }
+.bp-tid {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600;
+  color: var(--tekst-dus); font-variant-numeric: tabular-nums;
+}
+.bp-rute.ferdig { opacity: 0.38; }
+.bp-rute.trykk { cursor: pointer; border: 3px dashed color-mix(in srgb, var(--f) 55%, transparent); }
+.bp-rute.trykk.ferdig { opacity: 1; background: color-mix(in srgb, var(--glitter) 30%, var(--panel)); border-style: solid; }
+.bp-rute.trykk:active { transform: scale(0.97); }
+.bp-hake { position: absolute; top: 8px; right: 10px; font-size: 26px; }
+.kol-navn[data-barn] { cursor: pointer; }
+
+/* ── Belønningsmeny ── */
+.premie-bakgrunn {
+  position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.premie-bakgrunn[hidden] { display: none; }
+.premie-kort {
+  width: min(480px, 100%); display: flex; flex-direction: column; gap: 10px;
+  padding: 22px; border-radius: 16px; background: var(--panel);
+  box-shadow: 0 10px 40px rgba(20, 16, 10, 0.18);
+}
+.premie-tittel { font-family: 'Anton', Impact, sans-serif; font-size: 26px; text-transform: uppercase; color: var(--f); }
+.premie {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px;
+  text-align: left; cursor: pointer; padding: 14px 16px; border-radius: 12px;
+  font: inherit; font-size: 17px; font-weight: 600; color: var(--tekst);
+  border: 2px solid color-mix(in srgb, var(--f) 50%, transparent);
+  background: color-mix(in srgb, var(--f) 10%, var(--panel));
+}
+.premie b { font-weight: 700; }
+.premie small { grid-column: 1 / -1; font-size: 13px; color: var(--tekst-dus); }
+.premie i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--f); }
+.premie:disabled { cursor: default; opacity: 0.75; }
+.premie-annet { display: flex; gap: 8px; }
+.premie-annet input { flex: 1; }
+.premie-annet button { font: inherit; font-weight: 700; padding: 0 16px; border-radius: 9px; border: none; background: var(--tekst); color: var(--ink); cursor: pointer; }
+
 </style>
 </head>
 
@@ -1629,6 +1769,10 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
   <div class="stjerneside" id="stjerneside" hidden></div>
   <div class="stjerneside lekseside" id="lekseside" hidden></div>
   <div class="stjerneside lekseside" id="ukaside" hidden></div>
+  <div class="stjerneside lekseside" id="legginnside" hidden></div>
+  <div class="stjerneside lekseside" id="oppsettside" hidden></div>
+  <div class="stjerneside lekseside" id="dagenside" hidden></div>
+  <div class="innlogging" id="innlogging" hidden></div>
 
   <div class="ukemangler" id="ukemangler" hidden></div>
   <div class="farestripe" id="farestripe" hidden></div>
@@ -1639,6 +1783,7 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
     <span class="husk-merkelapp" id="husklapp">Husk i dag</span>
     <div class="husk-liste" id="husk"></div>
     <div class="hjornekontroller">
+      <button id="knappLeggInn" class="temaknapp" title="Legg inn">+</button>
       <button id="knappTema" class="temaknapp" title="Lys eller mørk">☼</button>
       <button id="knappFullskjerm" class="fullskjerm" title="Fullskjerm">⛶</button>
     </div>
@@ -1646,6 +1791,620 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 </div>
 <div class="status" id="status"></div>
 
+<script>
+/* ══════════════════════════════════════════════════════════
+   SKY: innlogging, private data, Legg inn, Oppsett,
+   bildeplan for barna og belønningsmeny
+   ══════════════════════════════════════════════════════════
+
+   Supabase-klienten lastes til slutt i dokumentet. Innloggingen
+   lagres på enheten og fornyes av seg selv, så hver iPad og telefon
+   logges inn én gang. Uten nett eller uten klienten virker tavlen
+   videre med det som ligger i mellomlageret. */
+
+let sb = null;                 // Supabase-klienten
+window.tavleOkt = null;        // innloggingen; skyHoder() bruker token herfra
+let tavlePoster = [];          // det dere legger inn selv
+let tavleOppsett = {};         // oppsettet fra Oppsett-siden
+let skyKlarLos;
+window.skyKlar = new Promise(los => { skyKlarLos = los; });
+setTimeout(() => skyKlarLos?.(), 4000);   // tavlen venter aldri mer enn fire sekunder
+
+const SKYLAGER = 'familietavla-sky';
+const familieId = () => CONFIG.supabase.familie;
+
+function lesSkylager() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SKYLAGER) || '{}');
+    tavlePoster = d.poster || [];
+    tavleOppsett = d.oppsett || {};
+  } catch (e) { /* tomt lager er greit */ }
+}
+function skrivSkylager() {
+  try { localStorage.setItem(SKYLAGER, JSON.stringify({ poster: tavlePoster, oppsett: tavleOppsett })); }
+  catch (e) { /* full lagring: tavlen virker uten */ }
+}
+
+/* Når enheten én gang har fått kalenderen fra Supabase, spør den
+   aldri GitHub igjen. Da kan data-branchen slettes uten at noe knekker. */
+const skyHarVirket = () => { try { return localStorage.getItem('familietavla-skydata') === 'ja'; } catch (e) { return false; } };
+
+async function skyStart() {
+  if (typeof CONFIG === 'undefined' || typeof last !== 'function') return setTimeout(skyStart, 50);
+  brukOppsett();
+  if (!window.supabase?.createClient) { skyKlarLos(); return; }
+
+  sb = window.supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.anonKey, {
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'familietavla-innlogging' }
+  });
+  const { data } = await sb.auth.getSession();
+  window.tavleOkt = data.session;
+  sb.auth.onAuthStateChange((hendelse, okt) => {
+    window.tavleOkt = okt;
+    if (hendelse === 'SIGNED_OUT') visInnlogging();
+  });
+
+  skyKlarLos();
+  if (!window.tavleOkt) visInnlogging();
+  else if (typeof last === 'function') last();
+}
+
+/* ── Innlogging ── */
+function visInnlogging() {
+  const boks = document.getElementById('innlogging');
+  if (!boks || !sb) return;
+  boks.hidden = false;
+  boks.innerHTML = `<form class="inn-kort" id="innSkjema">
+      <div class="inn-tittel">Logg inn</div>
+      <p>Tavlen husker innloggingen på denne enheten. Du gjør dette bare én gang.</p>
+      <label>E-post<input type="email" id="innEpost" autocomplete="username" required></label>
+      <label>Passord<input type="password" id="innPassord" autocomplete="current-password" required></label>
+      <div class="inn-feil" id="innFeil"></div>
+      <button type="submit" class="inn-knapp">Logg inn</button>
+      <button type="button" class="inn-senere" id="innSenere">Ikke nå</button>
+    </form>`;
+  document.getElementById('innSenere')?.addEventListener('click', () => { boks.hidden = true; });
+  document.getElementById('innSkjema')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const feil = document.getElementById('innFeil');
+    feil.textContent = '';
+    const { error } = await sb.auth.signInWithPassword({
+      email: document.getElementById('innEpost').value.trim(),
+      password: document.getElementById('innPassord').value
+    });
+    if (error) { feil.textContent = 'Feil e-post eller passord. Prøv igjen.'; return; }
+    boks.hidden = true;
+    last();
+  });
+}
+
+/* ── Data fra Supabase ──
+   Gir en Map med filnavn → innhold, eller null uten innlogging. */
+window.hentTavledata = async function () {
+  await window.skyKlar;
+  if (!sb || !window.tavleOkt) return null;
+  try {
+    const f = familieId();
+    const [data, poster, oppsett] = await Promise.all([
+      sb.from('tavle_data').select('navn,innhold').eq('familie', f),
+      sb.from('tavle_poster').select('*').eq('familie', f),
+      sb.from('tavle_oppsett').select('innhold').eq('familie', f).maybeSingle()
+    ]);
+    if (data.error) return null;
+    if (!poster.error) tavlePoster = poster.data || [];
+    if (!oppsett.error) tavleOppsett = oppsett.data?.innhold || {};
+    skrivSkylager();
+    brukOppsett();
+    const kart = new Map((data.data || []).map(r => [r.navn, r.innhold]));
+    if (kart.has('kalender')) { try { localStorage.setItem('familietavla-skydata', 'ja'); } catch (e) {} }
+    return kart;
+  } catch (e) { return null; }
+};
+window.brukGithub = () => !skyHarVirket();
+
+/* ── Oppsett uten kode ──
+   Det som er lagret på Oppsett-siden, legges over CONFIG. */
+const STANDARD = {};
+function brukOppsett() {
+  if (!STANDARD.lagret) {
+    Object.assign(STANDARD, JSON.parse(JSON.stringify({
+      foreldre: CONFIG.foreldre, henting: CONFIG.henting, frist: CONFIG.rundkjoring?.frist,
+      morgendagFra: CONFIG.morgendagFra, tomming: CONFIG.tomming, bursdager: CONFIG.bursdager,
+      premier: CONFIG.premier || []
+    })), { lagret: true });
+  }
+  const o = tavleOppsett || {};
+  CONFIG.foreldre = (o.foreldre?.length ? o.foreldre : STANDARD.foreldre).map((f, i) => ({ ...STANDARD.foreldre[i], ...f }));
+  CONFIG.henting = STANDARD.henting.map((h, i) => ({ ...h, ...(o.henting?.[i] || {}) }));
+  if (CONFIG.rundkjoring) CONFIG.rundkjoring.frist = o.rundkjoringFrist || STANDARD.frist;
+  CONFIG.morgendagFra = Number(o.morgendagFra) || STANDARD.morgendagFra;
+  CONFIG.tomming = o.tomming || STANDARD.tomming;
+  CONFIG.bursdager = o.bursdager || STANDARD.bursdager;
+  CONFIG.premier = o.premier || STANDARD.premier;
+}
+
+/* ── Poster i dagsvisningen ── */
+const barnNavn = id => id === 'familie' ? 'familien' : (finnBarn(id)?.navn || id);
+const ansvarligNavn = id => CONFIG.foreldre.find(f => f.id === id)?.navn || '';
+const gjortIdag = p => p.gjort && p.gjort_tid && datoNoekkel(new Date(p.gjort_tid)) === datoNoekkel(new Date());
+
+function skyFristTekst(p, fra) {
+  const [aa, mm, dd] = p.dato.split('-').map(Number);
+  const dager = Math.round((new Date(aa, mm - 1, dd) - new Date(new Date(fra).setHours(0, 0, 0, 0))) / 86400000);
+  return dager < 0 ? 'passert' : dager === 0 ? 'i dag' : dager === 1 ? 'i morgen' : `om ${dager} dager`;
+}
+
+window.skyHusklapper = function (dato, offset) {
+  const noekkel = datoNoekkel(dato);
+  const ut = [];
+  if (offset <= 1) {
+    tavlePoster.filter(p => p.type === 'frist' && p.dato && (!p.gjort || gjortIdag(p))).forEach(p => {
+      const [aa, mm, dd] = p.dato.split('-').map(Number);
+      const dager = Math.round((new Date(aa, mm - 1, dd) - new Date(new Date(dato).setHours(0, 0, 0, 0))) / 86400000);
+      if (dager > 2) return;
+      ut.push({ barn: p.barn || 'familie', kilde: 'handling', handling: 'sky', id: p.id, gjort: p.gjort,
+        tekst: `Frist ${skyFristTekst(p, dato)}: ${p.tekst}${p.ansvarlig ? ` (${ansvarligNavn(p.ansvarlig)})` : ''}` });
+    });
+    tavlePoster.filter(p => p.type === 'pafyll' && (!p.gjort || gjortIdag(p))
+        && (!p.barn || rammerFor(p.barn, dato).length)).forEach(p => {
+      ut.push({ barn: p.barn || 'familie', kilde: 'handling', handling: 'sky', id: p.id, gjort: p.gjort,
+        tekst: `Påfyll ${barnNavn(p.barn)}: ${p.tekst}` });
+    });
+  }
+  tavlePoster.filter(p => p.type === 'husk' && p.dato === noekkel)
+    .forEach(p => ut.push({ barn: p.barn || 'familie', tekst: p.tekst }));
+  return ut;
+};
+
+window.skyMiddag = dato => tavlePoster.find(p => p.type === 'middag' && p.dato === datoNoekkel(dato))?.tekst || null;
+
+window.skyMaaOrdnes = function (start, slutt) {
+  const sluttN = datoNoekkel(slutt);
+  const ut = [];
+  tavlePoster.filter(p => p.type === 'frist' && !p.gjort && p.dato && p.dato <= sluttN).forEach(p => {
+    const [aa, mm, dd] = p.dato.split('-').map(Number);
+    const d = new Date(aa, mm - 1, dd);
+    ut.push(`Frist ${UKEDAGER[d.getDay()].toLowerCase()} ${d.getDate()}. ${MAANEDER[d.getMonth()]}: ${p.tekst}`
+      + (p.ansvarlig ? ` (${ansvarligNavn(p.ansvarlig)})` : ''));
+  });
+  tavlePoster.filter(p => p.type === 'pafyll' && !p.gjort)
+    .forEach(p => ut.push(`Påfyll ${barnNavn(p.barn)}: ${p.tekst}`));
+  return ut;
+};
+
+/* Trykk på en frist- eller påfyll-lapp: gjort. Trykk igjen samme dag: angre. */
+window.skyVipp = async function (id) {
+  const p = tavlePoster.find(x => x.id === id);
+  if (!p) return;
+  p.gjort = !p.gjort;
+  p.gjort_tid = p.gjort ? new Date().toISOString() : null;
+  skrivSkylager();
+  tegnAlt();
+  if (sb && window.tavleOkt) await sb.from('tavle_poster').update({ gjort: p.gjort, gjort_tid: p.gjort_tid }).eq('id', id);
+};
+
+/* ══════════════════════════════════════════════════════════
+   LEGG INN — for telefonen. Husk, frister, påfyll, middager
+   og ukefilene, uten GitHub.
+   ══════════════════════════════════════════════════════════ */
+
+let liType = 'husk';
+const LI_TYPER = [['husk', 'Husk'], ['frist', 'Frist'], ['pafyll', 'Påfyll'], ['middag', 'Middag'], ['filer', 'Ukefiler']];
+const imorgenN = () => { const d = new Date(); d.setDate(d.getDate() + 1); return datoNoekkel(d); };
+
+function barnValg(medFamilie = true, valgt = '') {
+  const alle = [...CONFIG.barn.map(b => [b.id, b.navn]), ...(medFamilie ? [['familie', 'Familien']] : [])];
+  return alle.map(([id, n]) => `<option value="${id}"${id === valgt ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
+
+function liFelter() {
+  if (liType === 'husk') return `
+    <label>Dato<input type="date" name="dato" value="${imorgenN()}" required></label>
+    <label>Gjelder<select name="barn">${barnValg(true, 'familie')}</select></label>
+    <label>Hva skal huskes<input name="tekst" required placeholder="For eksempel: Ta med matpakke"></label>`;
+  if (liType === 'frist') return `
+    <label>Hva<input name="tekst" required placeholder="For eksempel: Svar på skjemaet om juleavslutning"></label>
+    <label>Frist<input type="date" name="dato" required></label>
+    <label>Hvem tar det<select name="ansvarlig"><option value="">Ikke bestemt</option>${
+      CONFIG.foreldre.map(f => `<option value="${f.id}">${esc(f.navn)}</option>`).join('')}</select></label>`;
+  if (liType === 'pafyll') return `
+    <label>Barn<select name="barn">${barnValg(false, 'ellie')}</select></label>
+    <div class="li-hurtig">${['Skiftetøy', 'Bleier', 'Våtservietter', 'Sokker', 'Ullundertøy']
+      .map(t => `<button type="button" data-hurtig="${t}">${t}</button>`).join('')}</div>
+    <label>Hva må fylles på<input name="tekst" required placeholder="Trykk på et forslag eller skriv selv"></label>`;
+  if (liType === 'middag') return `
+    <label>Dato<input type="date" name="dato" value="${datoNoekkel(new Date())}" required></label>
+    <label>Middag<input name="tekst" required placeholder="For eksempel: Fiskesuppe"></label>`;
+  return `<p class="li-hjelp">Velg en eller flere av filene aks.json, lekser.json, manuelt.json og
+    middager.json som Claude har laget. Nye uker legges til; uker og datoer som allerede
+    finnes, byttes ut.</p>
+    <label class="li-fil">Velg filer<input type="file" name="filer" accept=".json,application/json" multiple></label>`;
+}
+
+function liListe() {
+  const idagN = datoNoekkel(new Date());
+  const apne = tavlePoster.filter(p => (p.type === 'frist' || p.type === 'pafyll') && !p.gjort)
+    .sort((a, b) => (a.dato || '9') < (b.dato || '9') ? -1 : 1);
+  const kommer = tavlePoster.filter(p => (p.type === 'husk' || p.type === 'middag') && p.dato >= idagN)
+    .sort((a, b) => a.dato < b.dato ? -1 : 1);
+  const rad = p => {
+    const hva = { frist: 'Frist', pafyll: 'Påfyll', husk: 'Husk', middag: 'Middag' }[p.type];
+    const naar = p.dato ? (() => { const [a, m, d] = p.dato.split('-').map(Number); const x = new Date(a, m - 1, d);
+      return `${UKEDAGER[x.getDay()].slice(0, 3).toLowerCase()} ${d}.${m}.`; })() : '';
+    const hvem = p.type === 'frist' ? ansvarligNavn(p.ansvarlig) : (p.barn ? barnNavn(p.barn) : '');
+    return `<div class="li-rad"><div><b>${hva}</b> ${esc(p.tekst)}<small>${[naar, hvem].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <div class="li-knapper">${p.type === 'frist' || p.type === 'pafyll' ? `<button data-gjort="${p.id}">Gjort</button>` : ''}
+      <button data-slett="${p.id}" class="slett">Slett</button></div></div>`;
+  };
+  return `<h3>Åpent</h3>${apne.map(rad).join('') || '<div class="li-tom">Ingen åpne frister eller påfyll.</div>'}
+    <h3>Kommer</h3>${kommer.map(rad).join('') || '<div class="li-tom">Ingen huskepunkter eller middager lagt inn.</div>'}`;
+}
+
+function tegnLeggInn(melding = '') {
+  const side = document.getElementById('legginnside');
+  if (!side) return;
+  const innlogget = !!window.tavleOkt;
+  side.innerHTML = `<div class="ss-topp">
+      <button class="ss-tilbake" data-tilbake><span class="pil">←</span> Tavlen</button>
+      <span class="ss-tittel">Legg inn</span>
+      <button class="ss-tilbake li-oppsett" data-gaa="oppsett">Oppsett</button>
+    </div>
+    <div class="li-innhold">
+      ${innlogget ? '' : '<div class="li-varsel">Du må logge inn for å legge inn noe. <button data-logginn>Logg inn</button></div>'}
+      <div class="li-typer">${LI_TYPER.map(([id, n]) =>
+        `<button data-type="${id}" class="${id === liType ? 'aktiv' : ''}">${n}</button>`).join('')}</div>
+      <form class="li-skjema" id="liSkjema">${liFelter()}
+        <button type="submit" class="inn-knapp"${innlogget ? '' : ' disabled'}>${liType === 'filer' ? 'Last opp' : 'Legg inn'}</button>
+        <div class="li-melding">${esc(melding)}</div>
+      </form>
+      ${liListe()}
+      ${innlogget ? '<button class="inn-senere" data-loggut>Logg ut på denne enheten</button>' : ''}
+    </div>`;
+
+  side.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => { liType = b.dataset.type; tegnLeggInn(); }));
+  side.querySelectorAll('[data-hurtig]').forEach(b => b.addEventListener('click', () => {
+    side.querySelector('input[name="tekst"]').value = b.dataset.hurtig;
+  }));
+  side.querySelector('[data-tilbake]')?.addEventListener('click', lukkSkyside);
+  side.querySelector('[data-gaa="oppsett"]')?.addEventListener('click', () => { location.hash = 'oppsett'; });
+  side.querySelector('[data-logginn]')?.addEventListener('click', visInnlogging);
+  side.querySelector('[data-loggut]')?.addEventListener('click', async () => { await sb?.auth.signOut(); tegnLeggInn(); });
+  side.querySelectorAll('[data-gjort]').forEach(b => b.addEventListener('click', async () => {
+    await window.skyVipp(b.dataset.gjort); tegnLeggInn('Markert som gjort.');
+  }));
+  side.querySelectorAll('[data-slett]').forEach(b => b.addEventListener('click', async () => {
+    const { error } = await sb.from('tavle_poster').delete().eq('id', b.dataset.slett);
+    if (!error) tavlePoster = tavlePoster.filter(p => p.id !== b.dataset.slett);
+    skrivSkylager(); tegnAlt(); tegnLeggInn(error ? 'Kunne ikke slette. Sjekk nettet.' : 'Slettet.');
+  }));
+  side.querySelector('#liSkjema')?.addEventListener('submit', liLagre);
+}
+
+/* Nye ukefiler slås sammen med det som ligger der. Uker med samme
+   nummer byttes ut, eldre uker enn forrige uke ryddes bort. I
+   manuelt.json byttes datoene den nye filen dekker, resten blir stående. */
+function slaaSammen(navn, gml, ny) {
+  if (!gml || typeof gml !== 'object') return ny;
+  const naaUke = ukenummer(new Date());
+  const behold = uke => !/^\d+$/.test(uke) || Number(uke) >= naaUke - 1 || Number(uke) < 10 && naaUke > 40;
+  if (navn !== 'manuelt') {
+    const ut = {};
+    Object.entries({ ...gml, ...ny }).forEach(([k, v]) => { if (behold(k)) ut[k] = v; });
+    return ut;
+  }
+  const grense = (() => { const d = new Date(); d.setDate(d.getDate() - 7); return datoNoekkel(d); })();
+  const nyeDatoer = [...(ny.hendelser || []), ...(ny.husk || [])].map(x => x.dato).filter(Boolean).sort();
+  const fra = nyeDatoer[0], til = nyeDatoer[nyeDatoer.length - 1];
+  const gammel = x => x.dato >= grense && !(fra && x.dato >= fra && x.dato <= til);
+  return {
+    ...gml, ...ny,
+    hendelser: [...(gml.hendelser || []).filter(gammel), ...(ny.hendelser || [])],
+    husk: [...(gml.husk || []).filter(gammel), ...(ny.husk || [])]
+  };
+}
+
+async function liLagre(e) {
+  e.preventDefault();
+  if (!sb || !window.tavleOkt) return;
+  const skjema = new FormData(e.target);
+
+  if (liType === 'filer') {
+    const filer = [...e.target.querySelector('input[type=file]').files];
+    const svar = [];
+    for (const fil of filer) {
+      const navn = fil.name.replace(/\.json$/i, '').replace(/\s*\(\d+\)$/, '').toLowerCase();
+      if (!['aks', 'lekser', 'manuelt', 'middager'].includes(navn)) { svar.push(`${fil.name}: ukjent filnavn`); continue; }
+      let ny;
+      try { ny = JSON.parse(await fil.text()); } catch (x) { svar.push(`${fil.name}: ikke gyldig JSON`); continue; }
+      const { data: gml } = await sb.from('tavle_data').select('innhold').eq('familie', familieId()).eq('navn', navn).maybeSingle();
+      const innhold = slaaSammen(navn, gml?.innhold, ny);
+      const { error } = await sb.from('tavle_data').upsert(
+        { familie: familieId(), navn, innhold, oppdatert: new Date().toISOString() }, { onConflict: 'familie,navn' });
+      svar.push(error ? `${fil.name}: feilet` : `${fil.name}: lagt til`);
+    }
+    await last();
+    return tegnLeggInn(svar.join(' · ') || 'Ingen filer valgt.');
+  }
+
+  const rad = {
+    familie: familieId(), type: liType,
+    tekst: String(skjema.get('tekst') || '').trim(),
+    dato: skjema.get('dato') || null,
+    barn: skjema.get('barn') || null,
+    ansvarlig: skjema.get('ansvarlig') || null
+  };
+  if (!rad.tekst) return;
+  const { data, error } = await sb.from('tavle_poster').insert(rad).select().single();
+  if (error) return tegnLeggInn('Kunne ikke lagre. Sjekk nettet og prøv igjen.');
+  tavlePoster.push(data);
+  skrivSkylager(); tegnAlt();
+  tegnLeggInn('Lagt inn.');
+}
+
+/* ══════════════════════════════════════════════════════════
+   OPPSETT — det som endres av og til, uten å røre koden
+   ══════════════════════════════════════════════════════════ */
+
+const UKEDAG_VALG = [[1, 'mandag'], [2, 'tirsdag'], [3, 'onsdag'], [4, 'torsdag'], [5, 'fredag'], [6, 'lørdag'], [7, 'søndag']];
+
+function tegnOppsett(melding = '') {
+  const side = document.getElementById('oppsettside');
+  if (!side) return;
+  const radTomming = (t = {}) => `<div class="op-rad" data-liste="tomming">
+      <input name="navn" value="${esc(t.navn || '')}" placeholder="Hva">
+      <select name="ukedag">${UKEDAG_VALG.map(([v, n]) => `<option value="${v}"${v === t.ukedag ? ' selected' : ''}>${n}</option>`).join('')}</select>
+      <label class="op-smal">hver<input name="hverUke" type="number" min="1" max="8" value="${t.hverUke || 1}">. uke</label>
+      <label class="op-smal">fra<input name="fra" type="date" value="${t.fra || ''}"></label>
+      <button type="button" class="slett" data-fjern>Fjern</button></div>`;
+  const radBursdag = (b = {}) => `<div class="op-rad" data-liste="bursdager">
+      <input name="navn" value="${esc(b.navn || '')}" placeholder="Navn">
+      <label class="op-smal">født<input name="fodt" type="date" value="${b.fodt || ''}"></label>
+      <select name="barn">${barnValg(true, b.barn || 'familie')}</select>
+      <button type="button" class="slett" data-fjern>Fjern</button></div>`;
+  const radPremie = (p = {}) => `<div class="op-rad" data-liste="premier">
+      <input name="navn" value="${esc(p.navn || '')}" placeholder="Premie">
+      <label class="op-smal"><input name="stjerner" type="number" min="1" value="${p.stjerner || ''}"> ⭐</label>
+      <button type="button" class="slett" data-fjern>Fjern</button></div>`;
+
+  side.innerHTML = `<div class="ss-topp">
+      <button class="ss-tilbake" data-tilbake><span class="pil">←</span> Legg inn</button>
+      <span class="ss-tittel">Oppsett</span>
+    </div>
+    <form class="li-innhold op-skjema" id="opSkjema">
+      <h3>Foreldre</h3>
+      ${CONFIG.foreldre.map((f, i) => `<div class="op-rad" data-liste="foreldre">
+        <input name="navn" value="${esc(f.navn)}" placeholder="Navn">
+        <label class="op-smal">barna sier<input name="forBarna" value="${esc(f.forBarna || '')}" placeholder="Pappa"></label>
+        <input type="hidden" name="id" value="${f.id}"></div>`).join('')}
+
+      <h3>Henting</h3>
+      ${CONFIG.henting.map(h => `<div class="op-rad" data-liste="henting">
+        <span class="op-navn">${esc(h.navn)}</span>
+        <label class="op-smal">fra<input name="start" type="time" value="${h.start}"></label>
+        <label class="op-smal">til<input name="slutt" type="time" value="${h.slutt}"></label></div>`).join('')}
+      <div class="op-rad"><span class="op-navn">Vigilo-frist for rundkjøringen</span>
+        <input name="rundkjoringFrist" type="time" value="${CONFIG.rundkjoring?.frist || '12:00'}"></div>
+      <div class="op-rad"><span class="op-navn">Tavlen viser i morgen fra kl.</span>
+        <input name="morgendagFra" type="number" min="12" max="23" value="${CONFIG.morgendagFra}"></div>
+
+      <h3>Tømming</h3>
+      <div id="opTomming">${(CONFIG.tomming || []).map(radTomming).join('')}</div>
+      <button type="button" class="op-legg" data-ny="tomming">Legg til tømming</button>
+
+      <h3>Bursdager</h3>
+      <div id="opBursdager">${(CONFIG.bursdager || []).map(radBursdag).join('')}</div>
+      <button type="button" class="op-legg" data-ny="bursdager">Legg til bursdag</button>
+
+      <h3>Premier for stjerner</h3>
+      <div id="opPremier">${(CONFIG.premier || []).map(radPremie).join('')}</div>
+      <button type="button" class="op-legg" data-ny="premier">Legg til premie</button>
+
+      <button type="submit" class="inn-knapp"${window.tavleOkt ? '' : ' disabled'}>Lagre oppsett</button>
+      <div class="li-melding">${esc(melding)}</div>
+    </form>`;
+
+  side.querySelector('[data-tilbake]')?.addEventListener('click', () => { location.hash = 'legginn'; });
+  side.querySelectorAll('[data-ny]').forEach(b => b.addEventListener('click', () => {
+    const maal = { tomming: ['opTomming', radTomming], bursdager: ['opBursdager', radBursdag], premier: ['opPremier', radPremie] }[b.dataset.ny];
+    document.getElementById(maal[0]).insertAdjacentHTML('beforeend', maal[1]());
+    kobleFjern();
+  }));
+  const kobleFjern = () => side.querySelectorAll('[data-fjern]').forEach(b => { b.onclick = () => b.closest('.op-rad').remove(); });
+  kobleFjern();
+  side.querySelector('#opSkjema')?.addEventListener('submit', opLagre);
+}
+
+async function opLagre(e) {
+  e.preventDefault();
+  const skjema = e.target;
+  const liste = navn => [...skjema.querySelectorAll(`[data-liste="${navn}"]`)].map(rad =>
+    Object.fromEntries([...rad.querySelectorAll('input,select')].map(f => [f.name, f.type === 'number' ? Number(f.value) : f.value])));
+  const innhold = {
+    foreldre: liste('foreldre'),
+    henting: liste('henting').map(h => ({ start: h.start, slutt: h.slutt })),
+    rundkjoringFrist: skjema.querySelector('[name="rundkjoringFrist"]').value,
+    morgendagFra: Number(skjema.querySelector('[name="morgendagFra"]').value),
+    tomming: liste('tomming').filter(t => t.navn).map(t => ({ ...t, ukedag: Number(t.ukedag), hverUke: t.hverUke || 1, fra: t.fra || undefined })),
+    bursdager: liste('bursdager').filter(b => b.navn && b.fodt),
+    premier: liste('premier').filter(p => p.navn && p.stjerner > 0)
+  };
+  const { error } = await sb.from('tavle_oppsett').upsert(
+    { familie: familieId(), innhold, oppdatert: new Date().toISOString() }, { onConflict: 'familie' });
+  if (error) return tegnOppsett('Kunne ikke lagre. Sjekk nettet og prøv igjen.');
+  tavleOppsett = innhold;
+  skrivSkylager(); brukOppsett(); tegnAlt();
+  tegnOppsett('Oppsettet er lagret.');
+}
+
+/* ══════════════════════════════════════════════════════════
+   BILDEPLAN — dagen i bilder, for barn som ikke leser ennå.
+   Åpnes ved å trykke på barnets navn. Emojiene er piktogrammer
+   her, ikke pynt: det er dem barna leser.
+   ══════════════════════════════════════════════════════════ */
+
+const BILDEORD = [
+  [/tur|skog|sportshytt|vettakoll|lillevann/i, '🥾'], [/bibliotek|bok|lese/i, '📚'],
+  [/bak|pep+e?r?kake|lussekatt|bolle/i, '🍪'], [/lucia/i, '🕯️'], [/luke|jul|nisse/i, '🎄'],
+  [/kino|film/i, '🎬'], [/gym|turn/i, '🤸'], [/ski|alpint|\btry\b/i, '⛷️'], [/svøm|bade/i, '🏊'],
+  [/kor\b|korøv|sang|syng|musikk|stollek/i, '🎵'], [/bursdag|selskap/i, '🎂'], [/dans/i, '💃'],
+  [/tegn|mal(e|ing)|perl|forming|verksted/i, '🎨'], [/fotball/i, '⚽'], [/håndball/i, '🤾'],
+  [/frokost|lunsj|måltid|mat\b|middag/i, '🍽️'], [/termos/i, '🫖'], [/samling/i, '👫'], [/lek/i, '🧸']
+];
+const bildeFor = tittel => (BILDEORD.find(([re]) => re.test(tittel)) || [null, '⭐'])[1];
+const forBarna = id => CONFIG.foreldre.find(f => f.id === id)?.forBarna || ansvarligNavn(id);
+
+function klaerBilder(v) {
+  if (!v) return '';
+  const grunn = v.folesMin < 0 ? '🧥🧤🧣' : v.folesMin < 6 ? '🧥🧢' : v.folesMin < 12 ? '🧥' : '👕';
+  const vaatt = v.mm >= 0.5 ? ([71, 73, 75, 77, 85, 86].includes(v.kode) ? '🥾' : '☔') : '';
+  return grunn + vaatt;
+}
+
+let bildeBarn = 'sebastian';
+
+function tegnBildeplan() {
+  const side = document.getElementById('dagenside');
+  if (!side) return;
+  const barn = finnBarn(bildeBarn) || CONFIG.barn[0];
+  const data = byggDag(dagOffset);
+  const { dato, noekkel } = data;
+  const rammer = rammerFor(barn.id, dato);
+  const leverer = harHverdag(dato) ? fordelingFor(noekkel, isoDag(dato)) : null;
+  const henter = leverer ? annenForelder(leverer)?.id : null;
+  const naa = dagOffset === 0 ? naaDesimal() : -1;
+  const ruter = [];
+  const rute = (bilde, tekst, tid, ekstra = '') => ruter.push({ bilde, tekst, tid, ekstra });
+
+  const v = barn.vaersted !== undefined ? dagsvaer(barn.vaersted, noekkel) : null;
+  if (v) rute(`<span class="bp-yr">${ikon(v.kode)}</span>`, `${v.min}° · ${klaerBilder(v)}`, null, 'vaer');
+
+  const oppg = CONFIG.oppgaver[barn.id] || [];
+  oppg.filter(o => o.naar === 'morgen').forEach(o => rute(o.emoji, o.tekst, null, `oppgave:${o.id}`));
+
+  data.heldags.filter(h => h.barn === barn.id).forEach(h => rute(bildeFor(h.tittel), h.tittel.replace(/[🎄🎂]/gu, '').trim(), null));
+
+  if (rammer.length) {
+    const start = rammer[0].start, slutt = rammer[rammer.length - 1].slutt;
+    rute('🚗', leverer ? `${forBarna(leverer)} kjører` : 'Levering', start);
+    rute(CONFIG.skolebarn?.includes(barn.id) ? '🏫' : '🧸', CONFIG.skolebarn?.includes(barn.id) ? 'Skole' : 'Barnehage', start);
+    data.poster.filter(p => p.barn === barn.id && p.start && p.start < slutt
+        && (p.type === 'spesiell' || p.arena === 'aks'))
+      .sort((a, b) => a.start < b.start ? -1 : 1)
+      .forEach(p => rute(bildeFor(p.tittel), p.tittel, p.start));
+    const h = (data.hentinger || []).find(x => x.barn === barn.id);
+    if (h) rute(h.tekst.toLowerCase().includes(CONFIG.rundkjoring?.sted.toLowerCase()) ? '🚶' : '🚗',
+      henter ? `${forBarna(henter)} henter` : 'Henting', h.start);
+    data.poster.filter(p => p.barn === barn.id && p.start && p.start >= slutt)
+      .forEach(p => rute(bildeFor(p.tittel), p.tittel, p.start));
+  } else {
+    rute('🏠', 'Hjemmedag', null);
+    data.poster.filter(p => p.barn === barn.id && p.start && p.type === 'spesiell')
+      .forEach(p => rute(bildeFor(p.tittel), p.tittel, p.start));
+  }
+
+  oppg.filter(o => o.naar !== 'morgen' && o.naar !== 'middag').forEach(o => rute(o.emoji, o.tekst, null, `oppgave:${o.id}`));
+  const middag = middagFor(dato);
+  rute('🍽️', middag || 'Middag', null);
+  oppg.filter(o => o.naar === 'middag').forEach(o => rute(o.emoji, o.tekst, null, `oppgave:${o.id}`));
+  rute('😴', 'Sove', null);
+
+  const gjort = gjortIDag(barn.id, noekkel);
+  side.innerHTML = `<div class="ss-topp">
+      <button class="ss-tilbake" data-tilbake><span class="pil">←</span> Tavlen</button>
+      <span class="ss-tittel" style="color:${barn.farge}">${esc(barn.navn)}s dag</span>
+      <span class="ls-uke">${dagOffset === 0 ? 'I dag' : 'I morgen'} · ${UKEDAGER[dato.getDay()]}</span>
+      <div class="bp-velg">${CONFIG.barn.map(b => `<button data-barn="${b.id}" style="--f:${b.farge}"
+        class="${b.id === barn.id ? 'aktiv' : ''}">${esc(b.navn)}</button>`).join('')}</div>
+    </div>
+    <div class="bp-ruter" style="--f:${barn.farge}">${ruter.map(r => {
+      const oppgave = r.ekstra.startsWith('oppgave:') ? r.ekstra.slice(8) : null;
+      const ferdig = oppgave ? gjort.includes(oppgave) : (r.tid && tilDesimal(r.tid) + 0.5 < naa);
+      return `<div class="bp-rute${ferdig ? ' ferdig' : ''}${oppgave ? ' trykk' : ''}"${oppgave ? ` data-oppgave="${oppgave}"` : ''}>
+        <div class="bp-bilde">${r.bilde}</div>
+        <div class="bp-tekst">${esc(r.tekst)}</div>
+        ${r.tid ? `<div class="bp-tid">${esc(r.tid)}</div>` : ''}
+        ${oppgave ? `<div class="bp-hake">${gjort.includes(oppgave) ? '⭐' : ''}</div>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+
+  side.querySelector('[data-tilbake]')?.addEventListener('click', lukkSkyside);
+  side.querySelectorAll('[data-barn]').forEach(b => b.addEventListener('click', () => {
+    location.hash = 'dagen-' + b.dataset.barn;
+  }));
+  side.querySelectorAll('[data-oppgave]').forEach(el => el.addEventListener('click', () => {
+    vipp(barn.id, el.dataset.oppgave, noekkel);
+    tegnBildeplan();
+  }));
+}
+
+/* ══════════════════════════════════════════════════════════
+   BELØNNINGSMENY — erstatter tallboksen når stjerner løses inn
+   ══════════════════════════════════════════════════════════ */
+
+window.visPremier = function (barnId) {
+  const barn = finnBarn(barnId);
+  const har = bank(barnId);
+  const premier = CONFIG.premier || [];
+  let boks = document.getElementById('premiemeny');
+  if (!boks) { boks = document.createElement('div'); boks.id = 'premiemeny'; boks.className = 'premie-bakgrunn'; document.body.appendChild(boks); }
+  boks.hidden = false;
+  boks.innerHTML = `<div class="premie-kort" style="--f:${barn.farge}">
+      <div class="premie-tittel">${esc(barn.navn)} har ${har} ⭐</div>
+      ${premier.length ? premier.map((p, i) => {
+        const mangler = p.stjerner - har;
+        return `<button class="premie" data-premie="${i}"${mangler > 0 ? ' disabled' : ''}>
+          <span>${esc(p.navn)}</span><b>${p.stjerner} ⭐</b>
+          ${mangler > 0 ? `<small>${mangler} igjen</small><i style="width:${Math.min(100, Math.round(har / p.stjerner * 100))}%"></i>` : '<small>Klar!</small>'}
+        </button>`; }).join('')
+        : '<p class="li-hjelp">Ingen premier er lagt inn ennå. Legg dem inn under Legg inn → Oppsett.</p>'}
+      <div class="premie-annet"><input type="number" min="1" max="${har}" id="premieAntall" placeholder="Annet antall">
+        <button id="premieBruk">Bruk</button></div>
+      <button class="inn-senere" id="premieLukk">Lukk</button>
+    </div>`;
+  const bruk = (antall, notat) => {
+    if (!(antall > 0) || antall > har) return;
+    lagreBruk(barnId, antall, notat);
+    boks.hidden = true;
+    oppdaterTall();
+  };
+  boks.querySelectorAll('[data-premie]').forEach(b => b.addEventListener('click', () => {
+    const p = premier[Number(b.dataset.premie)]; bruk(p.stjerner, p.navn);
+  }));
+  boks.querySelector('#premieBruk')?.addEventListener('click', () => bruk(parseInt(boks.querySelector('#premieAntall').value, 10), null));
+  boks.querySelector('#premieLukk')?.addEventListener('click', () => { boks.hidden = true; });
+  boks.addEventListener('click', e => { if (e.target === boks) boks.hidden = true; });
+};
+
+/* ── Sider og adresser: #legginn, #oppsett, #dagen-sebastian ── */
+function lukkSkyside() {
+  if (/^#(legginn|oppsett|dagen-)/.test(location.hash)) history.length > 1 ? history.back() : (location.hash = '');
+  else window.skyRute();
+}
+
+let skysideVar = false;
+window.skyRute = function () {
+  const h = location.hash;
+  const aapen = h === '#legginn' || h === '#oppsett' || h.startsWith('#dagen-');
+  if (skysideVar && !aapen && typeof tegnAlt === 'function') tegnAlt();
+  skysideVar = aapen;
+  const vis = (id, paa) => { const el = document.getElementById(id); if (el) el.hidden = !paa; };
+  vis('legginnside', h === '#legginn');
+  vis('oppsettside', h === '#oppsett');
+  vis('dagenside', h.startsWith('#dagen-'));
+  if (h === '#legginn') tegnLeggInn();
+  if (h === '#oppsett') tegnOppsett();
+  if (h.startsWith('#dagen-')) { bildeBarn = h.slice(7); tegnBildeplan(); }
+};
+
+/* Holder en åpen side oppdatert når data kommer inn */
+window.skyTegnAapen = function () {
+  const h = location.hash;
+  if (h.startsWith('#dagen-')) tegnBildeplan();
+};
+
+lesSkylager();
+
+</script>
 <script>
 const UKEDAGER = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
 const DAGNAVN  = ['', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag'];
@@ -1802,22 +2561,31 @@ async function hentValgfri(navn, reserve) {
 }
 
 async function hentKalenderfil() {
-  /* Alle filene hentes samtidig. Før gikk de én og én, og oppstarten
-     ventet på seks rundturer til GitHub i stedet for én. */
+  /* Supabase først, bak innlogging. GitHub brukes bare til enheten
+     én gang har fått kalenderen fra Supabase; etter det kan
+     data-branchen slettes. Filer Supabase ikke har ennå, hentes
+     fra GitHub i overgangen. */
+  const fraSky = await window.hentTavledata?.();
+  const github = window.brukGithub ? window.brukGithub() : true;
+  const fil = (navn, reserve) => fraSky?.has(navn) ? Promise.resolve(fraSky.get(navn))
+    : github ? hentValgfri(navn + '.json', reserve) : Promise.resolve(reserve ?? null);
+
   const [kal, aks, lekser, stengt, manuelt, paam, middager] = await Promise.all([
-    fetch(CONFIG.dataKilde + 'kalender.json?v=' + Date.now())
-      .then(async svar => ({ svar, json: svar.ok ? await svar.json() : null }))
-      .catch(() => null),
-    hentValgfri('aks.json', aksFil),
-    hentValgfri('lekser.json', lekseFil),
-    hentValgfri('stengt.json', stengtFil),
-    hentValgfri('manuelt.json', manueltFil),
-    hentValgfri('paaminnelser.json', paaminnelserFil),
-    hentValgfri('middager.json', middagFil)
+    fraSky?.has('kalender') ? Promise.resolve({ svar: { ok: true }, json: fraSky.get('kalender') })
+      : github ? fetch(CONFIG.dataKilde + 'kalender.json?v=' + Date.now())
+          .then(async svar => ({ svar, json: svar.ok ? await svar.json() : null }))
+          .catch(() => null)
+        : Promise.resolve(kalenderFil ? { svar: { ok: true }, json: kalenderFil } : null),
+    fil('aks', aksFil),
+    fil('lekser', lekseFil),
+    fil('stengt', stengtFil),
+    fil('manuelt', manueltFil),
+    fil('paaminnelser', paaminnelserFil),
+    fil('middager', middagFil)
   ]);
 
   if (!kal) {
-    kalenderFeil = 'Får ikke kontakt med data-branchen';
+    kalenderFeil = github ? 'Får ikke kontakt med data-branchen' : 'Logg inn eller sjekk nettet for å hente kalenderen';
   } else if (kal.json) {
     kalenderFil = kal.json; kalenderFeil = null;
   } else {
@@ -1850,6 +2618,8 @@ function kalenderForeldet() {
 /* Middagsplan: samme oppsett som aks.json, nøklet på ukenummer og
    ukedag, men med 6 og 7 for helgen. { "50": { "1": "Taco" } } */
 function middagFor(dato) {
+  const fraSky = window.skyMiddag?.(dato);
+  if (fraSky) return fraSky;
   const tekst = middagFil?.[String(ukenummer(dato))]?.[String(isoDag(dato))];
   return typeof tekst === 'string' && tekst.trim() ? tekst.trim() : null;
 }
@@ -2254,6 +3024,9 @@ function byggDag(offset = dagOffset) {
       + `krasjer med ${[...new Set(k.tider)].join(' og ')}`
   }));
 
+  // Frister, påfyll og huskepunkter fra Legg inn, rett etter krasjene
+  foran.push(...(window.skyHusklapper?.(dato, offset) || []));
+
   /* Fordelingen. Ikke fordelt: lappen står hele dagen og kan trykkes.
      Fordelt: står om morgenen og kvelden før, siden hentestrekene
      viser navnet resten av dagen. */
@@ -2640,7 +3413,7 @@ function tegnRutenett(data) {
     kol.innerHTML = `
       <div class="kol-topp">
         <div class="kt-navnrad">
-          <span class="kol-navn ${alleGjort(barn, data.noekkel) ? 'glitrer' : ''}">${barn.navn}</span>
+          <span class="kol-navn ${alleGjort(barn, data.noekkel) ? 'glitrer' : ''}"${id !== 'familie' ? ` data-barn="${id}"` : ''}>${barn.navn}</span>
           ${barn.undertekst ? `<span class="kol-under">${barn.undertekst}</span>` : ''}
         </div>
         <div class="kt-info">
@@ -2670,6 +3443,9 @@ function tegnRutenett(data) {
 
     rutenett.appendChild(kol);
   });
+
+  rutenett.querySelectorAll('.kol-navn[data-barn]').forEach(el =>
+    el.addEventListener('click', () => { location.hash = 'dagen-' + el.dataset.barn; }));
 
   tegnTidsakse();
   tegnNaaLinje();
@@ -2836,7 +3612,7 @@ function tegnHusk(husk) {
     const merke = ['ai', 'senere', 'middag', 'kollisjon', 'handling'].includes(h.kilde) ? ' ' + h.kilde : '';
     const farge = ['middag', 'kollisjon'].includes(h.kilde) ? '' : ` style="--f:${b?.farge || 'var(--tekst-dus)'}"`;
     const handling = h.handling
-      ? ` role="button" data-handling="${h.handling}"` : '';
+      ? ` role="button" data-handling="${h.handling}"${h.id ? ` data-id="${h.id}"` : ''}` : '';
     return `<div class="husk-post${merke}${h.gjort ? ' gjort' : ''}"${farge}${handling}>`
       + `<i></i><span>${h.html ? h.tekst : esc(h.tekst)}</span></div>`;
   }).join('');
@@ -2849,6 +3625,8 @@ function tegnHusk(husk) {
     tegnAlt();
   });
   boks.querySelector('[data-handling="uka"]')?.addEventListener('click', () => aapneUka());
+  boks.querySelectorAll('[data-handling="sky"]').forEach(el =>
+    el.addEventListener('click', () => window.skyVipp?.(el.dataset.id)));
   boks.querySelector('[data-handling="rundkjoring"]')?.addEventListener('click', () => {
     if (!sisteData) return;
     vipp('familie', 'rundkjoring', sisteData.noekkel);
@@ -2902,6 +3680,7 @@ document.addEventListener('pointerdown', () => { sisteTrykk = Date.now(); }, { p
 
 const standardOffset = () => new Date().getHours() >= CONFIG.morgendagFra ? 1 : 0;
 const ingenSideAapen = () => !location.hash || location.hash === '#';
+document.getElementById('knappLeggInn')?.addEventListener('click', () => { location.hash = 'legginn'; });
 
 function oppdaterKlokke() {
   const n = new Date();
@@ -3165,7 +3944,7 @@ const skyPaa = () => !!(CONFIG.supabase.url && CONFIG.supabase.anonKey);
 
 const skyHoder = () => ({
   'apikey': CONFIG.supabase.anonKey,
-  'Authorization': `Bearer ${CONFIG.supabase.anonKey}`,
+  'Authorization': `Bearer ${window.tavleOkt?.access_token || CONFIG.supabase.anonKey}`,
   'Content-Type': 'application/json'
 });
 
@@ -3550,6 +4329,7 @@ function oppdaterTall() {
 }
 
 function losInn(barnId) {
+  if (window.visPremier) return window.visPremier(barnId);
   const barn = finnBarn(barnId);
   const tilgjengelig = bank(barnId);
   const svar = prompt(
@@ -3676,6 +4456,7 @@ function tegnUka() {
   if (ufordelt.length) ordnes.push(`Levering og henting er ikke fordelt ${listeTekst(ufordelt)}`);
   manglerForUke(start).filter(m => !m.startsWith('fordeling'))
     .forEach(m => ordnes.push(`${m === 'lekser' ? 'Lekser' : 'AKS-plan'} for uke ${uke} er ikke lagt inn`));
+  (window.skyMaaOrdnes?.(start, slutt) || []).forEach(t => ordnes.push(t));
   dager.forEach(d => (d.data.kollisjoner || []).forEach(k => ordnes.push(
     `${dagnavn(d.dato)}: «${k.avtale.tittel}» krasjer med henting ${listeTekst([...new Set(k.tider)])}`)));
 
@@ -3842,6 +4623,7 @@ window.addEventListener('hashchange', () => {
   if (location.hash === '#stjerner') visStjerner(); else skjulStjerner();
   if (location.hash === '#lekser') visLekser(); else skjulLekser();
   if (location.hash === '#uken') visUka(); else skjulUka();
+  window.skyRute?.();
 });
 
 /* Liten teller i dagsvisningens kolonneoverskrift */
@@ -3999,6 +4781,7 @@ last().then(() => {
   if (location.hash === '#stjerner') visStjerner();
   if (location.hash === '#lekser') visLekser();
   if (location.hash === '#uken') { ukaOffset = isoDag(new Date()) >= 6 ? 1 : 0; visUka(); }
+  window.skyRute?.();
 });
 
 hentFarevarsel();
@@ -4020,5 +4803,7 @@ if ('wakeLock' in navigator) {
   });
 }
 </script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+  onload="skyStart()" onerror="skyStart()"></script>
 </body>
 </html>
