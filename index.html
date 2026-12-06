@@ -84,10 +84,10 @@ const CONFIG = {
   ukesoppgaver: {
     sofia: [
       { id: 'bord',   tekst: 'Dekke på bordet', emoji: '🍴', antall: 2 },
-      { id: 'soppel', tekst: 'Gå med søpla',    emoji: '🗑️', antall: 2 }
+      { id: 'soppel', tekst: 'Gå med søppelet',    emoji: '🗑️', antall: 2 }
     ],
     sebastian: [
-      { id: 'soppel', tekst: 'Gå med søpla',    emoji: '🗑️', antall: 1 }
+      { id: 'soppel', tekst: 'Gå med søppelet',    emoji: '🗑️', antall: 1 }
     ]
   },
 
@@ -201,7 +201,7 @@ const CONFIG = {
      Hentes fra nettleseren; MET kjenner igjen tavla på adressen. */
   farevarsel: { fylke: '03', intervallMin: 30, timerFram: 36 },
 
-  // Fra hvilket klokkeslett søndag lappen «Uka som kommer» vises
+  // Fra hvilket klokkeslett søndag lappen «Uken som kommer» vises
   oppsummeringFra: 16,
 
   skolebarn: ['sofia'],
@@ -2177,7 +2177,7 @@ function byggDag(offset = dagOffset) {
   /* Søndag ettermiddag: inngangen til oppsummeringen av neste uke.
      Står først, fordi det er da planleggingen skjer. */
   if (new Date().getDay() === 0 && naaDesimal() >= CONFIG.oppsummeringFra) {
-    foran.unshift({ barn: 'familie', kilde: 'handling', handling: 'uka', tekst: '📋 Uka som kommer – trykk for oppsummering' });
+    foran.unshift({ barn: 'familie', kilde: 'handling', handling: 'uka', tekst: '📋 Uken som kommer – trykk for oppsummering' });
   }
   husk.unshift(...foran);
 
@@ -3455,7 +3455,7 @@ function tegnLekseside() {
 }
 
 /* ══════════════════════════════════════════════════════════
-   UKA SOM KOMMER
+   UKEN SOM KOMMER
    Søndagsoppsummeringen. Samler det dere må ordne og det som skiller
    hver dag ut, på én side. Har egen adresse, #uka, som stjernene.
    ══════════════════════════════════════════════════════════ */
@@ -3495,7 +3495,7 @@ function tegnUka() {
 
   let html = `<div class="ss-topp">
       <button class="ss-tilbake" id="ukaTilbake"><span class="pil">←</span> Tilbake</button>
-      <span class="ss-tittel">Uka som kommer</span>
+      <span class="ss-tittel">Uken som kommer</span>
       <span class="ls-uke">Uke ${uke} · ${periode}</span>
     </div><div class="uka-innhold">`;
 
@@ -3595,12 +3595,12 @@ function skjulUka() { const s = document.getElementById('ukaside'); if (s && !s.
 /* Søndag og lørdag gjelder oppsummeringen neste uke, ellers inneværende */
 function aapneUka(offset) {
   ukaOffset = offset ?? (isoDag(new Date()) >= 6 ? 1 : 0);
-  if (location.hash === '#uka') visUka();
-  else location.hash = 'uka';
+  if (location.hash === '#uken') visUka();
+  else location.hash = 'uken';
 }
 
 function tilbakeFraUka() {
-  if (location.hash === '#uka') history.back();
+  if (location.hash === '#uken') history.back();
   else skjulUka();
 }
 
@@ -3650,7 +3650,7 @@ function tilbakeFraStjerner() {
 window.addEventListener('hashchange', () => {
   if (location.hash === '#stjerner') visStjerner(); else skjulStjerner();
   if (location.hash === '#lekser') visLekser(); else skjulLekser();
-  if (location.hash === '#uka') visUka(); else skjulUka();
+  if (location.hash === '#uken') visUka(); else skjulUka();
 });
 
 /* Liten teller i dagsvisningens kolonneoverskrift */
@@ -3807,7 +3807,7 @@ last().then(() => {
   // Åpnet via #stjerner, for eksempel fra et eget ikon på Hjem-skjermen
   if (location.hash === '#stjerner') visStjerner();
   if (location.hash === '#lekser') visLekser();
-  if (location.hash === '#uka') { ukaOffset = isoDag(new Date()) >= 6 ? 1 : 0; visUka(); }
+  if (location.hash === '#uken') { ukaOffset = isoDag(new Date()) >= 6 ? 1 : 0; visUka(); }
 });
 
 hentFarevarsel();
