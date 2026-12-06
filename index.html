@@ -1872,6 +1872,7 @@ window.tavleOkt = null;        // innloggingen; skyHoder() bruker token herfra
 let tavlePoster = [];          // det dere legger inn selv
 let tavleOppsett = {};         // oppsettet fra Oppsett-siden
 let husLogg = [];              // husarbeid som er gjort
+let kvittert = {};             // påminnelser som er krysset av: nøkkel → tidspunkt
 let skyKlarLos;
 window.skyKlar = new Promise(los => { skyKlarLos = los; });
 setTimeout(() => skyKlarLos?.(), 4000);   // tavlen venter aldri mer enn fire sekunder
@@ -1885,10 +1886,11 @@ function lesSkylager() {
     tavlePoster = d.poster || [];
     tavleOppsett = d.oppsett || {};
     husLogg = d.husarbeid || [];
+    kvittert = d.kvittert || {};
   } catch (e) { /* tomt lager er greit */ }
 }
 function skrivSkylager() {
-  try { localStorage.setItem(SKYLAGER, JSON.stringify({ poster: tavlePoster, oppsett: tavleOppsett, husarbeid: husLogg })); }
+  try { localStorage.setItem(SKYLAGER, JSON.stringify({ poster: tavlePoster, oppsett: tavleOppsett, husarbeid: husLogg, kvittert })); }
   catch (e) { /* full lagring: tavlen virker uten */ }
 }
 
@@ -1968,6 +1970,8 @@ window.hentTavledata = async function () {
     skrivSkylager();
     brukOppsett();
     const kart = new Map((data.data || []).map(r => [r.navn, r.innhold]));
+    kvittert = kart.get('kvittert') || {};
+    skrivSkylager();
     if (kart.has('kalender')) { try { localStorage.setItem('familietavla-skydata', 'ja'); } catch (e) {} }
     return kart;
   } catch (e) { return null; }
@@ -2054,6 +2058,29 @@ window.skyVipp = async function (id) {
   skrivSkylager();
   tegnAlt();
   if (sb && window.tavleOkt) await sb.from('tavle_poster').update({ gjort: p.gjort, gjort_tid: p.gjort_tid }).eq('id', id);
+};
+
+/* ── Påminnelser fra ukeplaner og kalender kan krysses av ──
+   En avkrysset lapp viser hake i to minutter, så den kan angres,
+   og blir så borte på alle skjermene. Nøklene eldre enn 60 dager
+   ryddes bort når noe lagres. */
+const KVITT_ANGRE = 2 * 60 * 1000;
+window.skyKvittStatus = noekkel => {
+  const t = kvittert[noekkel];
+  if (!t) return 'aapen';
+  return Date.now() - t < KVITT_ANGRE ? 'nylig' : 'borte';
+};
+window.skyKvitter = async function (noekkel) {
+  if (kvittert[noekkel]) delete kvittert[noekkel];
+  else kvittert[noekkel] = Date.now();
+  const grense = Date.now() - 60 * 86400000;
+  Object.keys(kvittert).forEach(k => { if (kvittert[k] < grense) delete kvittert[k]; });
+  skrivSkylager(); tegnAlt();
+  setTimeout(tegnAlt, KVITT_ANGRE + 1000);
+  if (!sb || !window.tavleOkt) return;
+  await sb.from('tavle_data').upsert(
+    { familie: familieId(), navn: 'kvittert', innhold: kvittert, oppdatert: new Date().toISOString() },
+    { onConflict: 'familie,navn' });
 };
 
 /* ══════════════════════════════════════════════════════════
@@ -3235,7 +3262,12 @@ function byggDag(offset = dagOffset) {
     ...fraFil.filter(p => p.type === 'husk').map(p => ({ barn: p.barn, tekst: p.tittel })),
     ...(manueltFil?.husk || []).filter(h => h.dato === noekkel),
     ...(paaminnelserFil?.dager?.[noekkel]?.paaminnelser || [])
-  ];
+  ].map(h => {
+    // Trykk for å krysse av. Avkryssede blir borte etter angrefristen.
+    const id = `${noekkel}|${h.barn || 'familie'}|${h.tekst}`;
+    const status = window.skyKvittStatus?.(id) || 'aapen';
+    return { ...h, handling: 'kvitter', id, gjort: status === 'nylig', borte: status === 'borte' };
+  }).filter(h => !h.borte);
 
   const rammer = [];
   let poster = [];
@@ -3937,8 +3969,9 @@ function tegnHusk(husk) {
     const merke = ['ai', 'senere', 'middag', 'kollisjon', 'handling', 'husarbeid'].includes(h.kilde) ? ' ' + h.kilde : '';
     const farge = ['middag', 'kollisjon'].includes(h.kilde) ? '' : ` style="--f:${b?.farge || 'var(--tekst-dus)'}"`;
     const handling = h.handling
-      ? ` role="button" data-handling="${h.handling}"${h.id ? ` data-id="${h.id}"` : ''}` : '';
-    return `<div class="husk-post${merke}${h.gjort ? ' gjort' : ''}"${farge}${handling}>`
+      ? ` role="button" data-handling="${h.handling}"${h.id ? ` data-id="${esc(h.id)}"` : ''}` : '';
+    const trykk = h.handling && h.kilde !== 'handling' ? ' handling' : '';
+    return `<div class="husk-post${merke}${trykk}${h.gjort ? ' gjort' : ''}"${farge}${handling}>`
       + `<i></i><span>${h.html ? h.tekst : esc(h.tekst)}</span></div>`;
   }).join('');
 
@@ -3952,6 +3985,8 @@ function tegnHusk(husk) {
   boks.querySelector('[data-handling="uka"]')?.addEventListener('click', () => aapneUka());
   boks.querySelectorAll('[data-handling="sky"]').forEach(el =>
     el.addEventListener('click', () => window.skyVipp?.(el.dataset.id)));
+  boks.querySelectorAll('[data-handling="kvitter"]').forEach(el =>
+    el.addEventListener('click', () => window.skyKvitter?.(el.dataset.id)));
   boks.querySelectorAll('[data-ha]').forEach(el =>
     el.addEventListener('click', () => window.haTrykk?.(el.dataset.ha)));
   boks.querySelector('[data-handling="rundkjoring"]')?.addEventListener('click', () => {
