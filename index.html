@@ -156,10 +156,10 @@ const CONFIG = {
      2,5 døgnene, deretter ECMWF. Svarer den ikke, brukes standard. */
   vaermodell: 'metno_seamless',
 
-  /* Varsel hvis roboten ikke har hentet kalenderen på så mange
-     minutter. Den kjører hvert tiende minutt, så to timer betyr at
-     noe har stoppet — oftest at GitHub har slått av workflowen. */
-  foreldetMin: 120,
+  /* GitHub kjører roboten bare tre–fire ganger om dagen i praksis, så
+     en kalender på noen timer er normalt. Først etter så mange minutter
+     blir statusprikken nede i hjørnet rød. Ingen beskjed på skjermen. */
+  foreldetMin: 26 * 60,
 
   /* ── Henting ───────────────────────────────────────────
      Vinduene dere henter i. Tegnes som en stiplet strek i barnets
@@ -3704,15 +3704,16 @@ function tegnDatavarsel() {
   const varsel = document.getElementById('varsel');
   const status = document.getElementById('status');
   const foreldet = kalenderFeil ? null : kalenderForeldet();
+  // Bare manglende kontakt gir beskjed. Gammel kalender gir bare rød prikk.
   const tekst = kalenderFeil
     ? (kalenderFil ? `Viser sist lagrede kalender: ${kalenderFeil}` : `Bare Sofia vises: ${kalenderFeil}`)
-    : foreldet;
+    : null;
   if (varsel) {
     varsel.textContent = tekst || ''; varsel.hidden = !tekst;
     // Over huskelinjen, uansett hvor mange linjer den har fått
     varsel.style.bottom = ((document.querySelector('.husk')?.offsetHeight || 52) + 10) + 'px';
   }
-  status?.classList.toggle('feil', !!tekst);
+  status?.classList.toggle('feil', !!tekst || !!foreldet);
 }
 
 async function last() {
