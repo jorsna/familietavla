@@ -251,7 +251,17 @@ const CONFIG = {
     { dato: '12-31', tekst: 'Nyttårsaften', ikon: '🎆' },
     { dato: '05-17', tekst: '17. mai',      ikon: '🇳🇴' }
   ],
-  nedtellingDager: 45
+  nedtellingDager: 45,
+
+  /* Bursdager med fødselsdato, så alderen regnes ut hvert år. barn er
+     kolonnen lappen står i på dagen; foreldrene står hos familien. */
+  bursdager: [
+    { navn: 'Sofia',     fodt: '2019-12-17', barn: 'sofia' },
+    { navn: 'Sebastian', fodt: '2022-01-10', barn: 'sebastian' },
+    { navn: 'Ellie',     fodt: '2025-01-21', barn: 'ellie' },
+    { navn: 'Jørgen',    fodt: '1988-02-09', barn: 'familie' },
+    { navn: 'Ida',       fodt: '1988-11-16', barn: 'familie' }
+  ]
 };
 
 
@@ -999,6 +1009,13 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
   text-transform: uppercase; color: var(--tekst-dus); margin-top: 1px;
 }
 .ue.stengt { border-left-color: var(--naa); color: var(--naa-tekst); }
+/* Bursdag: gull, samme som glitrenavnet når alle stjernene er tatt */
+.heldags span.bursdag {
+  background: color-mix(in srgb, var(--glitter) 45%, var(--panel));
+  color: var(--tekst); font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glitter) 80%, transparent);
+}
+.ue.bursdag { border-left-color: var(--glitter); font-weight: 700; }
 .ue.lekse { border-left-style: dashed; font-weight: 500; }
 
 /* ── Beskjed om ufylte ukeplaner ── */
@@ -2027,6 +2044,18 @@ function klesraad(noekkel, dato) {
   return raad.map(r => ({ barn: r.barn[0].id, kilde: 'klaer', tekst: `🧥 ${r.sted}: ${r.tekst}` }));
 }
 
+/* ── Bursdager ── */
+function bursdagerPaa(dato) {
+  const md = datoNoekkel(dato).slice(5);
+  return (CONFIG.bursdager || [])
+    .filter(b => b.fodt.slice(5) === md)
+    .map(b => ({ ...b, alder: dato.getFullYear() - Number(b.fodt.slice(0, 4)) }));
+}
+
+// En kalenderavtale som «Sebastian Bursdag!» er samme dag som en bursdag her
+const erDobbelBursdag = (tittel, dato) => /bursdag/i.test(tittel)
+  && bursdagerPaa(dato).some(b => tittel.toLowerCase().includes(b.navn.toLowerCase()));
+
 /* ── Nedtelling ──
    Merkedager pluss heldagsavtaler med et av nedtellingsordene.
    Det i dag står allerede som heldagslapp, så det telles fra i morgen. */
@@ -2041,12 +2070,21 @@ function nedtelling(fra) {
       kandidater.push({ d: new Date(aar, mm - 1, dd), tekst: m.tekst, ikon: m.ikon }));
   });
 
+  (CONFIG.bursdager || []).forEach(b => {
+    const [, mm, dd] = b.fodt.split('-').map(Number);
+    [start.getFullYear(), start.getFullYear() + 1].forEach(aar => kandidater.push({
+      d: new Date(aar, mm - 1, dd), ikon: '🎂',
+      tekst: `${b.navn} blir ${aar - Number(b.fodt.slice(0, 4))}`
+    }));
+  });
+
   const ord = CONFIG.nedtellingOrd.map(o => o.toLowerCase());
   Object.entries(kalenderFil?.dager || {}).forEach(([noekkel, liste]) => {
     liste.filter(p => p.heldags && p.kilde !== 'mykid' && !p.stengt
         && ord.some(o => p.tittel.toLowerCase().includes(o)))
       .forEach(p => {
         const [aa, mm, dd] = noekkel.split('-').map(Number);
+        if (erDobbelBursdag(p.tittel, new Date(aa, mm - 1, dd))) return;
         kandidater.push({ d: new Date(aa, mm - 1, dd), tekst: p.tittel.replace(/!+$/, ''),
           ikon: /bursdag/i.test(p.tittel) ? '🎂' : '✨' });
       });
@@ -2069,8 +2107,13 @@ function byggDag(offset = dagOffset) {
   const fraFil = kalenderFil?.dager?.[noekkel] || [];
   const manuelle = (manueltFil?.hendelser || []).filter(h => h.dato === noekkel);
 
-  const dagens  = [...fraFil.filter(p => !p.heldags && p.type !== 'husk' && !gjentattRutine(p)), ...manuelle];
-  const heldags = fraFil.filter(p => p.heldags);
+  /* «Sofia Bursdag!» kl. 07:00 i kalenderen er samme beskjed som
+     bursdagslappen. Et bursdagsselskap senere på dagen beholdes. */
+  const dagens  = [...fraFil.filter(p => !p.heldags && p.type !== 'husk' && !gjentattRutine(p)
+    && !(erDobbelBursdag(p.tittel, dato) && tilDesimal(p.start || '00:00') < CONFIG.dagStart)), ...manuelle];
+  const heldags = fraFil.filter(p => p.heldags && !erDobbelBursdag(p.tittel, dato));
+  bursdagerPaa(dato).forEach(b =>
+    heldags.unshift({ barn: b.barn, heldags: true, bursdag: true, tittel: `🎂 ${b.navn} fyller ${b.alder} år` }));
   const hellig = helligdag(dato);
   if (hellig) heldags.unshift({ barn: 'familie', tittel: hellig, heldags: true });
   const fri = skolefri(dato);
@@ -2549,7 +2592,7 @@ function tegnRutenett(data) {
         ${id === 'familie' ? kolonneNedtelling(data, heldags.length ? 1 : 2) : ''}
         ${id === 'sofia' && data.aksMangler
           ? `<div class="mangler">AKS-plan mangler for uke ${data.uke}</div>` : ''}
-        ${heldags.length ? `<div class="heldags">${heldags.map(h => `<span class="${h.stengt ? 'stengt' : ''}">${esc(h.tittel)}</span>`).join('')}</div>` : ''}
+        ${heldags.length ? `<div class="heldags">${heldags.map(h => `<span class="${h.stengt ? 'stengt' : ''}${h.bursdag ? 'bursdag' : ''}">${esc(h.tittel)}</span>`).join('')}</div>` : ''}
       </div>
       <div class="spor"></div>`;
 
@@ -2936,7 +2979,7 @@ function tegnUke() {
           : '';
         const innhold =
           heldags.map(h =>
-            `<div class="ue ${h.stengt ? 'stengt' : ''}" style="--f:${barn.farge}">${esc(h.tittel)}</div>`).join('')
+            `<div class="ue ${h.stengt ? 'stengt' : ''}${h.bursdag ? 'bursdag' : ''}" style="--f:${barn.farge}">${esc(h.tittel)}</div>`).join('')
           + poster.map(p =>
             `<div class="ue${p.arena ? ' arena-' + p.arena : ''}" style="--f:${barn.farge}">${esc(p.tittel)}`
             + `<small>${ARENANAVN[p.arena] ? ARENANAVN[p.arena] + ' · ' : ''}${esc(p.start)}</small></div>`).join('')
