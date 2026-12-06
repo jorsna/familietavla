@@ -497,8 +497,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 .dagvalg { display: flex; gap: 3px; background: var(--panel); border-radius: 5px; padding: 3px; }
 .dagvalg button {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 15px; font-weight: 600; letter-spacing: 0.11em;
-  text-transform: uppercase; color: var(--tekst-dus);
+  font-size: 16px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--tekst-dus);
   background: transparent; border: none; border-radius: 4px;
   padding: 7px 15px; cursor: pointer;
 }
@@ -545,6 +545,12 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
   letter-spacing: 0.06em; white-space: nowrap;
 }
 .vaertopp .grader { color: var(--tekst); font-size: 1.4em; }
+.vaertopp { text-transform: none; align-items: center; }
+.vt-stabel {
+  display: flex; flex-direction: column; gap: 1px;
+  font-size: 0.78em; line-height: 1.15; letter-spacing: 0.01em;
+}
+.vt-stabel span:first-child { color: var(--tekst); }
 .vaertopp .vaat { color: var(--regn); }
 .klokke {
   font-family: 'Anton', Impact, sans-serif;
@@ -556,7 +562,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 
 .rutenett {
   display: grid;
-  grid-template-columns: 48px 92px repeat(var(--kolonner), 1fr);
+  /* Familien er stort sett tom og får litt mindre bredde enn barna */
+  grid-template-columns: 48px 92px repeat(var(--barnkolonner, 3), 1fr) 0.8fr;
   overflow: hidden; position: relative;
 }
 .kol {
@@ -629,8 +636,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 .heldags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .heldags span {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em;
-  text-transform: uppercase; padding: 3px 7px; border-radius: 3px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+  padding: 3px 7px; border-radius: 3px;
   background: color-mix(in srgb, var(--f) 22%, transparent); color: var(--f);
 }
 .heldags span.stengt {
@@ -667,6 +674,17 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
   padding: 0 8px;
   border-top: 1px solid var(--line-svak);
 }
+.regnperiode {
+  position: absolute; left: 0; right: 0; pointer-events: none;
+  background: color-mix(in srgb, var(--regn) 12%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--regn) 70%, transparent);
+}
+.regnperiode span {
+  position: absolute; left: 6px; top: 2px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em;
+  color: var(--regn-tekst);
+}
 .vaertime .vaat-fyll {
   position: absolute; left: 0; bottom: 0; right: 0;
   background: var(--regn); pointer-events: none;
@@ -694,6 +712,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 }
 .vt-ikon-time.skifte { opacity: 1; font-size: 15px; }
 .vt-ikon { font-size: 1.25em; line-height: 1; }
+.yr { width: 1.35em; height: 1.35em; display: inline-block; vertical-align: -0.32em; }
+.vt-ikon .yr { width: 1.6em; height: 1.6em; vertical-align: -0.45em; }
 
 /* ── Poster ── */
 
@@ -723,8 +743,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 }
 .p-meta {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 10.5px; font-weight: 500; letter-spacing: 0.07em;
-  text-transform: uppercase; color: var(--tekst-dus); margin-top: 2px;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+  color: var(--tekst-dus); margin-top: 2px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .post.smal { flex-direction: row; align-items: center; gap: 6px; padding: 1px 8px; }
@@ -939,7 +959,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 .uke {
   overflow: auto; padding: 0 0 4px;
   display: grid;
-  grid-template-columns: 96px repeat(7, minmax(108px, 1fr));
+  /* Helgen er nesten alltid tom og får halv bredde; hverdagene får plassen */
+  grid-template-columns: 96px repeat(5, minmax(108px, 1fr)) repeat(2, minmax(72px, 0.55fr));
 }
 .uke[hidden] { display: none; }
 
@@ -1005,8 +1026,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
 }
 .ue small {
   display: block; font-family: 'Barlow Condensed', sans-serif;
-  font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--tekst-dus); margin-top: 1px;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+  color: var(--tekst-dus); margin-top: 1px;
 }
 .ue.stengt { border-left-color: var(--naa); color: var(--naa-tekst); }
 /* Bursdag: gull, samme som glitrenavnet når alle stjernene er tatt */
@@ -1593,7 +1614,7 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
       <button id="knappIdag" class="aktiv">I dag</button>
       <button id="knappImorgen">I morgen</button>
       <button id="knappUke">Uke</button>
-      <button id="knappLekser" class="lekseknapp">📖 Lekser</button>
+      <button id="knappLekser" class="lekseknapp">Lekser</button>
       <button id="knappOppgaver" class="stjerneknapp">⭐ Stjerner</button>
     </div>
 
@@ -1935,7 +1956,7 @@ function tommingFor(dato) {
 }
 
 const tommingTekst = (t, naar) =>
-  `${t.ikon} ${t.navn}${naar ? ' ' + naar : ''}`
+  `${t.navn}${naar ? ' ' + naar : ''}`
   + (t.helligdag ? ` (${t.helligdag.toLowerCase()}, sjekk om flyttet)` : '');
 
 /* ── Farevarsel ──
@@ -2039,9 +2060,9 @@ function klesraad(noekkel, dato) {
 
   if (!raad.length) return [];
   if (raad.every(r => r.tekst === raad[0].tekst)) {
-    return [{ barn: 'familie', kilde: 'klaer', tekst: `🧥 ${raad[0].tekst}` }];
+    return [{ barn: 'familie', kilde: 'klaer', tekst: `Klær: ${raad[0].tekst}` }];
   }
-  return raad.map(r => ({ barn: r.barn[0].id, kilde: 'klaer', tekst: `🧥 ${r.sted}: ${r.tekst}` }));
+  return raad.map(r => ({ barn: r.barn[0].id, kilde: 'klaer', tekst: `Klær, ${r.sted.toLowerCase()}: ${r.tekst}` }));
 }
 
 /* ── Bursdager ── */
@@ -2213,8 +2234,8 @@ function byggDag(offset = dagOffset) {
     barn.forEach(id => hentinger.push({
       barn: id, start: h.start, slutt: h.slutt, kollisjon: krasj.length > 0,
       tekst: rundkj
-        ? `🚶 ${henter ? henter.navn + ' · ' : ''}${CONFIG.rundkjoring.sted} ${h.start}`
-        : `🚗 ${henter ? henter.navn : 'Henting'} ${h.start}`
+        ? `${henter ? henter.navn + ', ' : ''}${CONFIG.rundkjoring.sted.toLowerCase()} ${h.start}`
+        : `${henter ? henter.navn + ' henter' : 'Henting'} ${h.start}`
     }));
     krasj.forEach(a => {
       let k = kollisjoner.find(x => x.avtale === a);
@@ -2229,7 +2250,7 @@ function byggDag(offset = dagOffset) {
   // Kort med vilje: strekene i kolonnene viser allerede hvem det gjelder
   kollisjoner.forEach(k => foran.push({
     barn: 'familie', kilde: 'kollisjon',
-    tekst: `⚠️ ${henter ? henter.navn + ' henter, men' : 'Hvem henter?'} «${k.avtale.tittel}» `
+    tekst: `${henter ? henter.navn + ' henter, men' : 'Hvem henter?'} «${k.avtale.tittel}» `
       + `krasjer med ${[...new Set(k.tider)].join(' og ')}`
   }));
 
@@ -2242,8 +2263,8 @@ function byggDag(offset = dagOffset) {
       foran.push({
         barn: 'familie', kilde: 'handling', handling: 'fordeling',
         tekst: leverer
-          ? `🚗 ${forelder(leverer).navn} leverer · ${henter.navn} henter`
-          : '🚗 Hvem leverer og henter? Trykk for å fordele'
+          ? `${forelder(leverer).navn} leverer, ${henter.navn} henter`
+          : 'Hvem leverer og henter? Trykk for å fordele'
       });
     }
   }
@@ -2259,14 +2280,14 @@ function byggDag(offset = dagOffset) {
         barn: rk.barn, kilde: 'handling', handling: 'rundkjoring', gjort: rundkjoringSendt,
         tekst: rundkjoringSendt
           ? `${navn} går til ${rk.sted.toLowerCase()}`
-          : `🚶 ${rk.sted}? Send Vigilo før ${rk.frist}`
+          : `${rk.sted}? Send Vigilo før ${rk.frist}`
       });
     }
   }
 
   // Middagen er spørsmålet som stilles oftest
   const middag = middagFor(dato);
-  if (middag) foran.push({ barn: 'familie', tekst: `🍽️ ${middag}`, kilde: 'middag' });
+  if (middag) foran.push({ barn: 'familie', tekst: `Middag: ${middag}`, kilde: 'middag' });
 
   foran.push(...klesraad(noekkel, dato));
 
@@ -2282,7 +2303,7 @@ function byggDag(offset = dagOffset) {
   /* Søndag ettermiddag: inngangen til oppsummeringen av neste uke.
      Står først, fordi det er da planleggingen skjer. */
   if (new Date().getDay() === 0 && naaDesimal() >= CONFIG.oppsummeringFra) {
-    foran.unshift({ barn: 'familie', kilde: 'handling', handling: 'uka', tekst: '📋 Uken som kommer – trykk for oppsummering' });
+    foran.unshift({ barn: 'familie', kilde: 'handling', handling: 'uka', tekst: 'Uken som kommer – trykk for oppsummering' });
   }
   husk.unshift(...foran);
 
@@ -2328,7 +2349,29 @@ const VAERIKON = {
   95:'⛈️',96:'⛈️',99:'⛈️'
 };
 
-const ikon = kode => VAERIKON[kode] || '';
+/* Yrs egne værsymboler (MIT-lisens, Yr/NRK og MET), uten de innebygde
+   skyggene. Open-Meteo gir WMO-koder; tabellen oversetter til Yrs navn.
+   Stjerne betyr at symbolet finnes i dag- og nattutgave. */
+const YRSVG = {"clearsky_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s01d\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(9,9) scale(1,1)\"></use></symbol><use xlink:href=\"#s01d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","clearsky_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s01n\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(20,20) scale(1,1)\"></use></symbol><use xlink:href=\"#s01n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","fair_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><mask id=\"cloud_43_37_063_063_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(43,37) scale(0.63,0.63)\"></use></mask><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s02d\"><g mask=\"url(#cloud_43_37_063_063_5)\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(4,9) scale(1,1)\"></use></g><use xlink:href=\"#cloud\" fill=\"#dddddd\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(43,37) scale(0.63,0.63)\"></use></symbol><use xlink:href=\"#s02d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","fair_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><mask id=\"cloud_43_37_063_063_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(43,37) scale(0.63,0.63)\"></use></mask><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s02n\"><g mask=\"url(#cloud_43_37_063_063_5)\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(15,20) scale(1,1)\"></use></g><use xlink:href=\"#cloud\" fill=\"#dddddd\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(43,37) scale(0.63,0.63)\"></use></symbol><use xlink:href=\"#s02n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","partlycloudy_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s04\"><use xlink:href=\"#cloud\" fill=\"#dddddd\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></symbol><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s03d\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(0,2) scale(0.7,0.7)\"></use></g><use xlink:href=\"#s04\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s03d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","partlycloudy_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s04\"><use xlink:href=\"#cloud\" fill=\"#dddddd\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></symbol><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s03n\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(2,5) scale(0.714285714,0.714285714)\"></use></g><use xlink:href=\"#s04\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s03n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","cloudy":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s04\"><use xlink:href=\"#cloud\" fill=\"#dddddd\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></symbol><use xlink:href=\"#s04\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","fog":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"fog\"><g fill=\"#999999\"><path d=\"M88.7,3H14.3C13.6,3,13,2.3,13,1.5S13.6,0,14.3,0h74.4C89.4,0,90,0.7,90,1.5S89.4,3,88.7,3z\"></path><path d=\"M75.7,11H1.3C0.6,11,0,10.3,0,9.5S0.6,8,1.3,8h74.4C76.4,8,77,8.7,77,9.5S76.4,11,75.7,11z\"></path><path d=\"M86.7,19H12.3c-0.7,0-1.3-0.7-1.3-1.5s0.6-1.5,1.3-1.5h74.4c0.7,0,1.3,0.7,1.3,1.5S87.4,19,86.7,19z\"></path></g></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s15\"><use xlink:href=\"#cloud\" fill=\"#dddddd\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#fog\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(0,76) scale(1,1)\"></use></symbol><use xlink:href=\"#s15\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","lightrain":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s46\"><use xlink:href=\"#cloud\" fill=\"#cccccc\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(56,78) scale(1,1)\"></use></symbol><use xlink:href=\"#s46\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","rain":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s09\"><use xlink:href=\"#cloud\" fill=\"#b2b2b2\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(45,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,78) scale(1,1)\"></use></symbol><use xlink:href=\"#s09\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","heavyrain":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s10\"><use xlink:href=\"#cloud\" fill=\"#999999\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(18,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(47,79) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(74,87) scale(1,1)\"></use></symbol><use xlink:href=\"#s10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","lightsleet":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s47\"><use xlink:href=\"#cloud\" fill=\"#cccccc\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,88) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,79) scale(1,1)\"></use></symbol><use xlink:href=\"#s47\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","sleet":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s12\"><use xlink:href=\"#cloud\" fill=\"#b2b2b2\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(30,79) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(46,86) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,80) scale(1,1)\"></use></symbol><use xlink:href=\"#s12\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","lightsnow":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s49\"><use xlink:href=\"#cloud\" fill=\"#cccccc\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(58,79) scale(1,1)\"></use></symbol><use xlink:href=\"#s49\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","snow":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s13\"><use xlink:href=\"#cloud\" fill=\"#b2b2b2\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(30,79) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(44,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(58,79) scale(1,1)\"></use></symbol><use xlink:href=\"#s13\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","heavysnow":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s50\"><use xlink:href=\"#cloud\" fill=\"#999999\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(15,79) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(44,79) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(58,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(72,79) scale(1,1)\"></use></symbol><use xlink:href=\"#s50\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","lightrainshowers_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s46\"><use xlink:href=\"#cloud\" fill=\"#cccccc\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(56,78) scale(1,1)\"></use></symbol><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s40d\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(0,2) scale(0.7,0.7)\"></use></g><use xlink:href=\"#s46\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s40d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","lightrainshowers_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s46\"><use xlink:href=\"#cloud\" fill=\"#cccccc\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(56,78) scale(1,1)\"></use></symbol><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s40n\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(2,5) scale(0.714285714,0.714285714)\"></use></g><use xlink:href=\"#s46\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s40n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","rainshowers_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s09\"><use xlink:href=\"#cloud\" fill=\"#b2b2b2\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(45,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,78) scale(1,1)\"></use></symbol><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s05d\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(0,2) scale(0.7,0.7)\"></use></g><use xlink:href=\"#s09\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s05d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","rainshowers_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s09\"><use xlink:href=\"#cloud\" fill=\"#b2b2b2\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(45,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,78) scale(1,1)\"></use></symbol><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s05n\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(2,5) scale(0.714285714,0.714285714)\"></use></g><use xlink:href=\"#s09\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s05n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","heavyrainshowers_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s10\"><use xlink:href=\"#cloud\" fill=\"#999999\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(18,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(47,79) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(74,87) scale(1,1)\"></use></symbol><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s41d\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(0,2) scale(0.7,0.7)\"></use></g><use xlink:href=\"#s10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s41d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","heavyrainshowers_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s10\"><use xlink:href=\"#cloud\" fill=\"#999999\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(18,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(32,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(47,79) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(60,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(74,87) scale(1,1)\"></use></symbol><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s41n\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(2,5) scale(0.714285714,0.714285714)\"></use></g><use xlink:href=\"#s10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s41n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","lightsnowshowers_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s49\"><use xlink:href=\"#cloud\" fill=\"#cccccc\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(58,79) scale(1,1)\"></use></symbol><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s44d\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(0,2) scale(0.7,0.7)\"></use></g><use xlink:href=\"#s49\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s44d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","lightsnowshowers_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s49\"><use xlink:href=\"#cloud\" fill=\"#cccccc\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(58,79) scale(1,1)\"></use></symbol><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s44n\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(2,5) scale(0.714285714,0.714285714)\"></use></g><use xlink:href=\"#s49\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s44n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","heavysnowshowers_day":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s50\"><use xlink:href=\"#cloud\" fill=\"#999999\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(15,79) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(44,79) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(58,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(72,79) scale(1,1)\"></use></symbol><symbol id=\"sun\"><path class=\"sun-glow\" fill=\"url(#sun-glow-grad)\" d=\"M66.64,47.86,82,41,66.64,34.12l9.84-13.66L59.76,22.22,61.46,5.47l-13.6,9.89L41,0,34.12,15.36,20.46,5.52l1.76,16.72L5.47,20.54l9.89,13.6L0,41l15.36,6.83L5.52,61.54l16.72-1.76L20.54,76.53l13.6-9.89L41,82l6.83-15.36,13.66,9.84L59.78,59.76l16.75,1.69Z\"></path><path class=\"sun-outer\" fill=\"#ffd348\" d=\"M19.28,53.5a25,25,0,1,0,9.15-34.16A25,25,0,0,0,19.28,53.5Z\"></path><path class=\"sun-inner\" fill=\"url(#sun-inner-grad)\" d=\"M22.74,51.5a21,21,0,1,0,7.69-28.69A21,21,0,0,0,22.74,51.5Z\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><radialGradient id=\"sun-glow-grad\" cx=\"41\" cy=\"41\" r=\"41\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"54%\" stop-color=\"#d6b849\"/><stop offset=\"67%\" stop-color=\"#ffce47\"/><stop offset=\"100%\" stop-color=\"#ffdb73\"/></radialGradient><linearGradient id=\"sun-inner-grad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#ffaf22\" /><stop offset=\"100%\" stop-color=\"#f09900\" /></linearGradient></defs><symbol id=\"s45d\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#sun\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(0,2) scale(0.7,0.7)\"></use></g><use xlink:href=\"#s50\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s45d\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","heavysnowshowers_night":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"snowflake\"><path fill=\"#47c0e3\" d=\"M11.68,4.47H8.85L10.27,2A1.35,1.35,0,1,0,7.93.67L6.51,3.12,5.1.67A1.35,1.35,0,0,0,3.26.18,1.35,1.35,0,0,0,2.76,2L4.18,4.47H1.35a1.35,1.35,0,1,0,0,2.7H4.18L2.76,9.62a1.35,1.35,0,0,0,.49,1.84A1.39,1.39,0,0,0,5.1,11L6.51,8.52,7.93,11a1.35,1.35,0,1,0,2.34-1.35L8.85,7.17h2.83a1.35,1.35,0,1,0,0-2.7Z\"></path></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><symbol id=\"s50\"><use xlink:href=\"#cloud\" fill=\"#999999\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(15,79) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(44,79) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(58,88) scale(1,1)\"></use><use xlink:href=\"#snowflake\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(72,79) scale(1,1)\"></use></symbol><symbol id=\"moon\"><path d=\"M28.43,0A28.44,28.44,0,0,1,32.3,14.32,28.61,28.61,0,0,1,3.69,42.93,28.71,28.71,0,0,1,0,42.66,28.59,28.59,0,1,0,28.43,0Z\" fill=\"url(#moon-grad)\"></path></symbol><defs><mask id=\"cloud_3_18_1_1_5\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#cloud\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"10\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></mask><linearGradient id=\"moon-grad\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#686e73\" /><stop offset=\"100%\" stop-color=\"#6a7075\" /></linearGradient></defs><symbol id=\"s45n\"><g mask=\"url(#cloud_3_18_1_1_5)\"><use xlink:href=\"#moon\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(2,5) scale(0.714285714,0.714285714)\"></use></g><use xlink:href=\"#s50\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></symbol><use xlink:href=\"#s45n\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","rainandthunder":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"lightning\"><polygon fill=\"#ffdd15\" points=\"19.6 23.42 12.74 20.39 15.55 5 5 24.49 12.08 27.51 7.49 45 19.6 23.42\"></polygon></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><defs><mask id=\"lightning_37_51_1_1_4\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#lightning\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"8\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(37,51) scale(1,1)\"></use></mask></defs><symbol id=\"s22\"><g mask=\"url(#lightning_37_51_1_1_4)\"><use xlink:href=\"#cloud\" fill=\"#b2b2b2\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></g><use xlink:href=\"#lightning\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(37,51) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(50,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(65,78) scale(1,1)\"></use></symbol><use xlink:href=\"#s22\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>","heavyrainandthunder":"<svg x=\"0\" y=\"0\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><symbol id=\"raindrop\"><path fill=\"#0062bf\" d=\"M2.5,13A2.5,2.5,0,0,1,.21,9.51l3.55-8a2.5,2.5,0,0,1,4.57,2l-3.55,8A2.5,2.5,0,0,1,2.5,13Z\"></path></symbol><symbol id=\"lightning\"><polygon fill=\"#ffdd15\" points=\"19.6 23.42 12.74 20.39 15.55 5 5 24.49 12.08 27.51 7.49 45 19.6 23.42\"></polygon></symbol><symbol id=\"cloud\"><path d=\"M55.7,5A23.94,23.94,0,0,0,34.37,18.05a9.9,9.9,0,0,0-12.78,5.56,15,15,0,0,0-1.71-.1A14.81,14.81,0,0,0,9.2,28,14.63,14.63,0,0,0,5,38.17v.21A14.83,14.83,0,0,0,19.88,53.06H75.59a14.3,14.3,0,0,0,3.67-28.14A23.93,23.93,0,0,0,55.7,5Z\"></path></symbol><defs><mask id=\"lightning_37_51_1_1_4\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"white\"></rect><use xlink:href=\"#lightning\" fill=\"black\" stroke=\"black\" stroke-linejoin=\"round\" stroke-width=\"8\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(37,51) scale(1,1)\"></use></mask></defs><symbol id=\"s11\"><g mask=\"url(#lightning_37_51_1_1_4)\"><use xlink:href=\"#cloud\" fill=\"#999999\" x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(3,18) scale(1,1)\"></use></g><use xlink:href=\"#lightning\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(37,51) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(18,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(29,87) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(55,79) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(68,78) scale(1,1)\"></use><use xlink:href=\"#raindrop\"  x=\"0\" y=\"0\" width=\"100\" height=\"100\" transform=\"translate(82,87) scale(1,1)\"></use></symbol><use xlink:href=\"#s11\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"></use></svg>"};
+
+const YRNAVN = {
+  0:'clearsky*', 1:'fair*', 2:'partlycloudy*', 3:'cloudy', 45:'fog', 48:'fog',
+  51:'lightrain', 53:'lightrain', 55:'rain', 56:'lightsleet', 57:'lightsleet',
+  61:'lightrain', 63:'rain', 65:'heavyrain', 66:'lightsleet', 67:'sleet',
+  71:'lightsnow', 73:'snow', 75:'heavysnow', 77:'lightsnow',
+  80:'lightrainshowers*', 81:'rainshowers*', 82:'heavyrainshowers*',
+  85:'lightsnowshowers*', 86:'heavysnowshowers*',
+  95:'rainandthunder', 96:'heavyrainandthunder', 99:'heavyrainandthunder'
+};
+const yrAdresse = new Map();
+function ikon(kode, dag = 1) {
+  let navn = YRNAVN[kode];
+  if (!navn) return VAERIKON[kode] || '';
+  if (navn.endsWith('*')) navn = navn.slice(0, -1) + (dag === 0 ? '_night' : '_day');
+  if (!YRSVG[navn]) return VAERIKON[kode] || '';
+  if (!yrAdresse.has(navn)) yrAdresse.set(navn, 'data:image/svg+xml,' + encodeURIComponent(YRSVG[navn]));
+  return `<img class="yr" alt="${VAERKODER[kode] || ''}" src="${yrAdresse.get(navn)}">`;
+}
 
 let vaerData = null;
 
@@ -2338,8 +2381,8 @@ async function hentVaer() {
   /* Åtte dager, så ukesvisningen får vær på hele inneværende uke.
      Tidslinjen bruker fortsatt bare i dag og i morgen. */
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
-    + `&current=temperature_2m,apparent_temperature,weather_code`
-    + `&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code`
+    + `&current=temperature_2m,apparent_temperature,weather_code,is_day`
+    + `&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,is_day`
     + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum`
     + `&timezone=Europe%2FOslo&forecast_days=8`;
 
@@ -2369,7 +2412,8 @@ async function hentVaer() {
         foles: d.hourly.apparent_temperature[j],
         mm: d.hourly.precipitation[j],
         sannsyn: d.hourly.precipitation_probability?.[j],
-        kode: d.hourly.weather_code[j]
+        kode: d.hourly.weather_code[j],
+        dag: d.hourly.is_day?.[j]
       })),
       dager: (d.daily?.time || []).map((t, j) => ({
         dato: t,
@@ -2453,27 +2497,27 @@ function tegnVaertopp() {
   const mm = timer.reduce((s, t) => s + (t.mm || 0), 0);
   const sannsyn = Math.max(...timer.map(t => t.sannsyn || 0));
 
-  let start = '';
+  let start = '', linje1 = '';
   if (dagOffset === 0) {
     const k = vaerData[0].naa.weather_code;
     const t = Math.round(vaerData[0].naa.temperature_2m);
     const f = Math.round(vaerData[0].naa.apparent_temperature ?? vaerData[0].naa.temperature_2m);
-    start = `<span class="vt-ikon">${ikon(k)}</span>`
-          + `<span class="grader">${t}°</span>`
-          + (Math.abs(f - t) >= FOLES_GRENSE ? `<span class="foles">føles ${f}°</span>` : '')
-          + `<span>${VAERKODER[k] || ''}</span>`;
+    start = `<span class="vt-ikon">${ikon(k, vaerData[0].naa.is_day)}</span>`
+          + `<span class="grader">${t}°</span>`;
+    linje1 = (VAERKODER[k] || '')
+      + (Math.abs(f - t) >= FOLES_GRENSE ? `, <span class="foles">føles ${f}°</span>` : '');
   } else {
     const midt = timer[Math.floor(timer.length / 2)];
-    start = `<span class="vt-ikon">${ikon(midt.kode)}</span>`
-          + `<span class="grader">${Math.round(midt.temp)}°</span>`
-          + `<span>${VAERKODER[midt.kode] || ''}</span>`;
+    start = `<span class="vt-ikon">${ikon(midt.kode, midt.dag)}</span>`
+          + `<span class="grader">${Math.round(midt.temp)}°</span>`;
+    linje1 = VAERKODER[midt.kode] || '';
   }
 
-  boks.innerHTML = start
-    + `<span>${min}° / ${maks}°</span>`
-    + (mm >= 0.2
-        ? `<span class="vaat">${mm.toFixed(1)} mm · ${sannsyn}%</span>`
-        : `<span>Tørt</span>`);
+  /* Stor temperatur, og to korte linjer ved siden av i stedet for fem
+     opplysninger på rad med like store bokstaver. */
+  const linje2 = `${min}° til ${maks}°, `
+    + (mm >= 0.2 ? `<span class="vaat">${mm.toFixed(1).replace('.', ',')} mm (${sannsyn} %)</span>` : 'tørt');
+  boks.innerHTML = start + `<span class="vt-stabel"><span>${linje1}</span><span>${linje2}</span></span>`;
 }
 
 function lagVaerkolonne(noekkel) {
@@ -2496,6 +2540,7 @@ function lagVaerkolonne(noekkel) {
   if (!a.length) return kol;
 
   let forrigeKode = null;
+  const regntimer = [];
 
   for (let t = Math.floor(CONFIG.dagStart); t < Math.ceil(CONFIG.dagSlutt); t++) {
     const ta = a.find(x => +x.tid.slice(11,13) === t);
@@ -2510,10 +2555,8 @@ function lagVaerkolonne(noekkel) {
     rad.style.top = topp + '%';
     rad.style.height = (bunn - topp) + '%';
 
-    // Nedbør tegnes som en stigende vannstand i timen
     const mm = ta.mm || 0;
-    const fyll = Math.min(mm / 2, 1);      // 2 mm i timen fyller hele
-    const alfa = mm > 0 ? 0.18 + fyll * 0.45 : 0;
+    if (mm >= 0.2) regntimer.push({ t, mm });
 
     /* Symbol hver time. Timene der været skifter får full styrke,
        de øvrige dempes litt så skiftet fortsatt er lett å se. */
@@ -2521,14 +2564,29 @@ function lagVaerkolonne(noekkel) {
     forrigeKode = ta.kode;
 
     rad.innerHTML = `
-      ${mm > 0 ? `<div class="vaat-fyll" style="height:${Math.max(fyll * 100, 12)}%;opacity:${alfa}"></div>` : ''}
-      <span class="vt-ikon-time${skifte ? ' skifte' : ''}">${ikon(ta.kode)}</span>
+      <span class="vt-ikon-time${skifte ? ' skifte' : ''}">${ikon(ta.kode, ta.dag)}</span>
       <span class="vt-a">${Math.round(ta.temp)}°</span>
-      <span class="vt-b">${tb ? Math.round(tb.temp) + '°' : ''}</span>
-      ${mm >= 0.2 ? `<span class="vt-mm">${mm.toFixed(1)}</span>` : ''}`;
+      <span class="vt-b">${tb ? Math.round(tb.temp) + '°' : ''}</span>`;
 
     spor.appendChild(rad);
   }
+
+  /* Nedbør: én sammenhengende blå periode med samlet mengde øverst,
+     i stedet for et tall i hver time. */
+  const perioder = [];
+  regntimer.forEach(x => {
+    const siste = perioder[perioder.length - 1];
+    if (siste && siste.til === x.t) { siste.til = x.t + 1; siste.mm += x.mm; }
+    else perioder.push({ fra: x.t, til: x.t + 1, mm: x.mm });
+  });
+  perioder.forEach(pr => {
+    const el = document.createElement('div');
+    el.className = 'regnperiode';
+    el.style.top = posisjon(pr.fra) + '%';
+    el.style.height = (posisjon(pr.til) - posisjon(pr.fra)) + '%';
+    el.innerHTML = `<span>${pr.mm.toFixed(1).replace('.', ',')} mm</span>`;
+    spor.prepend(el);
+  });
 
   return kol;
 }
@@ -2545,6 +2603,7 @@ function tegnRutenett(data) {
   const rutenett = document.getElementById('rutenett');
   const kolonner = [...CONFIG.barn.map(b => b.id), 'familie'];
   rutenett.style.setProperty('--kolonner', kolonner.length);
+  rutenett.style.setProperty('--barnkolonner', CONFIG.barn.length);
   rutenett.style.setProperty('--sporpx',
     Math.round((CONFIG.dagSlutt - CONFIG.dagStart) * CONFIG.pxPerTimeSmal) + 'px');
 
@@ -2950,7 +3009,7 @@ function tegnUke() {
 
   const KORT = ['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
 
-  let html = '<div class="uke-hjorne uke-hode"><button id="aapneUka">📋 Oppsummering</button></div>';
+  let html = '<div class="uke-hjorne uke-hode"><button id="aapneUka">Oppsummering</button></div>';
 
   dager.forEach((dag, i) => {
     const erIdag = dag.noekkel === idagN;
@@ -2972,7 +3031,7 @@ function tegnUke() {
         const poster = dag.data.poster.filter(p => p.barn === barn.id && verdtAaVise(p));
         const krasj = barn.id === 'familie'
           ? (dag.data.kollisjoner || []).map(k =>
-              `<div class="ue kollisjon">⚠️ Krasjer med henting<small>${esc(k.avtale.tittel)} ${esc(k.avtale.start)}</small></div>`).join('')
+              `<div class="ue kollisjon">Krasjer med henting<small>${esc(k.avtale.tittel)} ${esc(k.avtale.start)}</small></div>`).join('')
           : '';
         const tom = barn.id === 'familie'
           ? tommingFor(dag.dato).map(t => `<div class="ue tomming">${esc(tommingTekst(t, ''))}</div>`).join('')
@@ -3667,7 +3726,7 @@ function tegnUka() {
       + `<span>${esc(tommingTekst(t, 'hentes'))}</span></div>`));
 
     const middag = middagFor(dato);
-    if (middag) linjer.push(`<div class="uka-post" style="--f:var(--mat)"><i></i><span>🍽️ ${esc(middag)}</span></div>`);
+    if (middag) linjer.push(`<div class="uka-post" style="--f:var(--mat)"><i></i><span>Middag: ${esc(middag)}</span></div>`);
 
     if (rammerFor('sofia', dato).length) {
       lekseListe(ukenummer(dato), String(isoDag(dato))).forEach(l => linjer.push(
