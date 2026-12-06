@@ -149,7 +149,65 @@ const CONFIG = {
 
   nattFra: 21,
   nattTil: 6,
-  dataIntervallMin: 10
+  dataIntervallMin: 10,
+
+  /* Værmodell hos Open-Meteo. metno_seamless er Meteorologisk
+     institutts MET Nordic (1 km, samme grunnlag som Yr) de første
+     2,5 døgnene, deretter ECMWF. Svarer den ikke, brukes standard. */
+  vaermodell: 'metno_seamless',
+
+  /* Varsel hvis roboten ikke har hentet kalenderen på så mange
+     minutter. Den kjører hvert tiende minutt, så to timer betyr at
+     noe har stoppet — oftest at GitHub har slått av workflowen. */
+  foreldetMin: 120,
+
+  /* ── Henting ───────────────────────────────────────────
+     Vinduene dere henter i. Tegnes som en stiplet strek i barnets
+     kolonne. Har familiekalenderen en avtale som overlapper et
+     vindu, blir streken rød og huskelinjen spør hvem som henter.
+     Sebastian og Ellie: etter Sofia og fram til barnehagen stenger. */
+  henting: [
+    { barn: ['sofia'],             start: '15:45', slutt: '16:00', navn: 'Sofia' },
+    { barn: ['sebastian', 'ellie'], start: '16:00', slutt: '17:00', navn: 'Sebastian og Ellie' }
+  ],
+
+  /* Sofia kan gå til rundkjøringen selv hvis skolen får melding på
+     Vigilo før fristen. Lappen vises på hverdager til fristen er
+     passert, og trykk på den markerer at meldingen er sendt. */
+  rundkjoring: { barn: 'sofia', frist: '12:00', sted: 'Rundkjøringen' },
+
+  /* Levering og henting. Den som leverer jobber til 17, så den
+     andre henter — ett valg per dag holder. Fordeles i ukesvisningen.
+     Fast mønster kan legges inn med ISO-ukedag, for eksempel
+     { 1: 'jorgen', 3: 'jorgen' }, og da trykker dere bare på unntakene. */
+  foreldre: [ { id: 'jorgen', navn: 'Jørgen' }, { id: 'ida', navn: 'Ida' } ],
+  fordelingStandard: {},
+
+  /* MyKid-rutiner som går igjen minst så mange dager i kalenderen
+     (hvilestund, lek, samling) tegnes ikke. Barnehagerammen sier
+     det samme. Turer og aktiviteter som er sjeldnere, vises fortsatt. */
+  mykidGjentattMin: 3,
+
+  /* Klesråd per sted, ut fra kaldeste følte temperatur i timene
+     barna er ute (vaerFra–vaerTil). Første linje som passer brukes. */
+  klesraad: [
+    { under: -8, tekst: 'ull innerst, vinterdress, tykke votter og hals' },
+    { under: 0,  tekst: 'vinterdress, lue og votter' },
+    { under: 6,  tekst: 'fôret dress eller boblejakke, lue og votter' },
+    { under: 12, tekst: 'fleece og lett jakke' },
+    { under: 99, tekst: 'lett påkledning' }
+  ],
+
+  /* Nedtelling i familiekolonnen. Heldagsavtaler fra kalenderen
+     telles ned når tittelen inneholder ett av ordene. Legg gjerne
+     til «hafjell» eller annet dere gleder dere til. */
+  nedtellingOrd: ['bursdag', 'ferie'],
+  merkedager: [
+    { dato: '12-24', tekst: 'Julaften',     ikon: '🎄' },
+    { dato: '12-31', tekst: 'Nyttårsaften', ikon: '🎆' },
+    { dato: '05-17', tekst: '17. mai',      ikon: '🇳🇴' }
+  ],
+  nedtellingDager: 45
 };
 
 
@@ -256,10 +314,13 @@ const RUTINER = {
   --mat:       #C9A227;
   --regn:      #4B8FD6;
 
-  --mat-tekst:  var(--mat-tekst);
-  --regn-tekst: var(--regn-tekst);
-  --naa-tekst:  var(--naa-tekst);
-  --glitter:    var(--glitter);
+  /* Disse pekte tidligere på seg selv (var(--mat-tekst) inni
+     --mat-tekst). En variabel som peker på seg selv er ugyldig, så i
+     mørkt tema ble glitrenavnet usynlig og mat-titlene mistet fargen. */
+  --mat-tekst:  #E2C25A;
+  --regn-tekst: #8DB8E8;
+  --naa-tekst:  #FF9AA4;
+  --glitter:    #FFE08A;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -697,8 +758,84 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
   font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--tekst-dus); flex-shrink: 0;
 }
-.husk-liste { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; min-width: 0; }
-.husk-post { display: flex; align-items: center; gap: 7px; font-size: clamp(13px, 1.5vw, 17px); font-weight: 500; }
+.husk-liste { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; min-width: 0; }
+/* Hver påminnelse er en egen lapp i barnets farge. Leses lettere
+   fra andre siden av kjøkkenet enn en løpende tekstlinje. */
+.husk-post {
+  display: flex; align-items: center; gap: 7px;
+  font-size: clamp(13px, 1.5vw, 17px); font-weight: 500;
+  padding: 5px 12px 5px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--f) 11%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f) 22%, transparent);
+}
+.husk-post.middag { --f: var(--mat); }
+.husk-post.middag span { color: var(--mat-tekst); }
+
+/* Krasj mellom en avtale og henting. Rødt og først i linjen. */
+.husk-post.kollisjon { --f: var(--naa); font-weight: 600; }
+.husk-post.kollisjon span { color: var(--naa-tekst); }
+
+/* Lapper som kan trykkes på. Haken sier at det er gjort. */
+.husk-post.handling { cursor: pointer; }
+.husk-post.handling:active { transform: scale(0.97); }
+.husk-post.handling.gjort { opacity: 0.75; }
+.husk-post.handling.gjort i { background: transparent; box-shadow: none; width: auto; height: auto; }
+.husk-post.handling.gjort i::before { content: '✓'; font-style: normal; font-weight: 700; color: var(--f); }
+
+/* ── Henting i tidslinjen ──
+   En stiplet strek der vinduet starter, med en lapp til høyre.
+   Ligger over postene, men tar ingen høyde fra dem. */
+.hentestrek {
+  position: absolute; left: 3px; right: 3px; height: 0; z-index: 12;
+  border-top: 2px dashed color-mix(in srgb, var(--f) 75%, transparent);
+  pointer-events: none;
+}
+.hentestrek span {
+  position: absolute; right: 4px; top: 0; transform: translateY(-50%);
+  padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1.5px var(--f), 0 1px 3px rgba(20, 16, 10, 0.12);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.05em;
+  color: var(--f); font-variant-numeric: tabular-nums;
+}
+.hentestrek.kollisjon { --f: var(--naa); }
+.hentestrek.kollisjon span {
+  background: color-mix(in srgb, var(--naa) 14%, var(--panel));
+  color: var(--naa-tekst);
+}
+
+/* Nedtelling i familiekolonnen */
+.kol-nedtelling {
+  display: flex; flex-direction: column; gap: 2px; margin-top: 6px;
+  font-size: 13px; font-weight: 500; line-height: 1.2;
+}
+.kol-nedtelling div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kol-nedtelling b {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--f);
+}
+.ue.kollisjon { border-left-color: var(--naa); color: var(--naa-tekst); }
+
+/* Fordelingsknappen i ukesvisningen. Stiplet til den er satt. */
+.fordel {
+  width: 100%; text-align: left; cursor: pointer;
+  padding: 7px 9px; border-radius: 8px;
+  background: transparent; color: var(--tekst-dus);
+  border: 1.5px dashed var(--line);
+  font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.2;
+}
+.fordel small {
+  display: block; margin-top: 2px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px;
+  letter-spacing: 0.05em; color: var(--tekst-dus);
+}
+.fordel.satt {
+  border-style: solid; color: var(--tekst);
+  background: var(--panel); border-color: var(--line);
+}
+.fordel b { font-weight: 700; }
+.fordel:active { transform: scale(0.97); }
 .husk-post i { width: 8px; height: 8px; border-radius: 50%; background: var(--f); flex-shrink: 0; }
 .husk-post.ai i { background: transparent; box-shadow: inset 0 0 0 2px var(--f); }
 
@@ -749,6 +886,20 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
   color: var(--tekst-dus); margin-top: 3px;
 }
 .uke-hode.idag .ud { color: var(--naa); }
+.uke-hode .ud-vaer {
+  display: flex; align-items: baseline; gap: 5px; margin-top: 5px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; color: var(--tekst);
+}
+.uke-hode .ud-vaer .ik { font-size: 14px; line-height: 1; }
+.uke-hode .ud-vaer .mm { color: var(--regn-tekst); font-weight: 500; }
+
+/* Dagens kolonne får en svak tone hele veien ned, så øyet finner
+   i dag uten å lete etter overskriften. */
+.uke-celle.idag { background: color-mix(in srgb, var(--naa) 5%, transparent); }
+.uke-hode.idag { box-shadow: inset 0 -2px 0 var(--naa); }
+.ue.middag { border-left-color: var(--mat); color: var(--mat-tekst); font-weight: 500; }
 .uke-hode.helg .ud { color: var(--tekst-dus); }
 
 .uke-navn {
@@ -1324,6 +1475,11 @@ const MAANEDER = ['januar','februar','mars','april','mai','juni','juli','august'
 
 const tilDesimal = t => { const [h,m] = t.split(':').map(Number); return h + m/60; };
 
+/* Tekst fra MyKid, Spond og JSON-filene settes inn som HTML. En «<»
+   eller «&» i en tittel skal vises som tegn, ikke tolkes. */
+const esc = s => String(s ?? '').replace(/[&<>"]/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
 const finnBarn = id => id === 'familie'
   ? { id:'familie', navn: CONFIG.familie.navn, farge: CONFIG.familie.farge, undertekst:'' }
   : CONFIG.barn.find(b => b.id === id);
@@ -1405,32 +1561,214 @@ let aksFil = null;
 let lekseFil = null;
 let stengtFil = null;
 let manueltFil = null;
+let middagFil = null;
 let kalenderFeil = null;
 
-async function hentValgfri(navn) {
+/* ── Mellomlager ──────────────────────────────────────────
+   Siste vellykkede henting legges i lokal lagring. Da tegnes
+   tavla med én gang ved oppstart, og den står med gårsdagens
+   data i stedet for blank side hvis nettet faller ut. */
+const DATANOEKKEL = 'familietavla-data';
+
+function lesDatalager() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DATANOEKKEL) || 'null');
+    if (!d) return false;
+    kalenderFil = d.kalender ?? null;  aksFil = d.aks ?? null;
+    lekseFil = d.lekser ?? null;       stengtFil = d.stengt ?? null;
+    manueltFil = d.manuelt ?? null;    middagFil = d.middager ?? null;
+    paaminnelserFil = d.paaminnelser ?? null;
+    return !!kalenderFil;
+  } catch (e) { return false; }
+}
+
+function skrivDatalager() {
+  try {
+    localStorage.setItem(DATANOEKKEL, JSON.stringify({
+      kalender: kalenderFil, aks: aksFil, lekser: lekseFil, stengt: stengtFil,
+      manuelt: manueltFil, middager: middagFil, paaminnelser: paaminnelserFil
+    }));
+  } catch (e) { /* full eller blokkert lagring: tavla virker uten */ }
+}
+
+/* Mangler filen (404), er den borte med vilje. Får vi ikke kontakt
+   i det hele tatt, beholdes det vi hadde. */
+async function hentValgfri(navn, reserve) {
   try {
     const svar = await fetch(CONFIG.dataKilde + navn + '?v=' + Date.now());
     if (svar.ok) return await svar.json();
-  } catch (e) { /* valgfri fil */ }
-  return null;
+    return null;
+  } catch (e) {
+    return reserve ?? null;
+  }
 }
 
 async function hentKalenderfil() {
-  try {
-    const svar = await fetch(CONFIG.dataKilde + 'kalender.json?v=' + Date.now());
-    if (svar.ok) { kalenderFil = await svar.json(); kalenderFeil = null; }
-    else kalenderFeil = svar.status === 404
-      ? 'Kjør workflowen i GitHub for å lage kalenderdataene'
-      : `Fikk ikke kalender.json (${svar.status})`;
-  } catch (e) {
+  /* Alle filene hentes samtidig. Før gikk de én og én, og oppstarten
+     ventet på seks rundturer til GitHub i stedet for én. */
+  const [kal, aks, lekser, stengt, manuelt, paam, middager] = await Promise.all([
+    fetch(CONFIG.dataKilde + 'kalender.json?v=' + Date.now())
+      .then(async svar => ({ svar, json: svar.ok ? await svar.json() : null }))
+      .catch(() => null),
+    hentValgfri('aks.json', aksFil),
+    hentValgfri('lekser.json', lekseFil),
+    hentValgfri('stengt.json', stengtFil),
+    hentValgfri('manuelt.json', manueltFil),
+    hentValgfri('paaminnelser.json', paaminnelserFil),
+    hentValgfri('middager.json', middagFil)
+  ]);
+
+  if (!kal) {
     kalenderFeil = 'Får ikke kontakt med data-branchen';
+  } else if (kal.json) {
+    kalenderFil = kal.json; kalenderFeil = null;
+  } else {
+    kalenderFeil = kal.svar.status === 404
+      ? 'Kjør workflowen i GitHub for å lage kalenderdataene'
+      : `Fikk ikke kalender.json (${kal.svar.status})`;
   }
 
-  aksFil          = await hentValgfri('aks.json');
-  lekseFil        = await hentValgfri('lekser.json');
-  stengtFil       = await hentValgfri('stengt.json');
-  manueltFil      = await hentValgfri('manuelt.json');
-  paaminnelserFil = await hentValgfri('paaminnelser.json');
+  aksFil = aks; lekseFil = lekser; stengtFil = stengt;
+  manueltFil = manuelt; paaminnelserFil = paam; middagFil = middager;
+  if (kalenderFil) skrivDatalager();
+}
+
+/* Når hentet roboten kalenderen sist? Varsler bare i tidsrommet
+   roboten faktisk skal kjøre, ellers ville tavla mase hver morgen. */
+function kalenderForeldet() {
+  const generert = kalenderFil?.generert ? new Date(kalenderFil.generert) : null;
+  if (!generert || isNaN(generert)) return null;
+  const naa = new Date();
+  const t = naa.getHours();
+  if (t < 8 || t >= 23) return null;
+  const minutter = (naa - generert) / 60000;
+  if (minutter < CONFIG.foreldetMin) return null;
+  const kl = `${String(generert.getHours()).padStart(2, '0')}:${String(generert.getMinutes()).padStart(2, '0')}`;
+  const dag = datoNoekkel(generert) === datoNoekkel(naa) ? `kl. ${kl}`
+            : `${generert.getDate()}. ${MAANEDER[generert.getMonth()]} kl. ${kl}`;
+  return `Kalenderen ble sist hentet ${dag}. Sjekk at workflowen kjører under Actions i GitHub.`;
+}
+
+/* Middagsplan: samme oppsett som aks.json, nøklet på ukenummer og
+   ukedag, men med 6 og 7 for helgen. { "50": { "1": "Taco" } } */
+function middagFor(dato) {
+  const tekst = middagFil?.[String(ukenummer(dato))]?.[String(isoDag(dato))];
+  return typeof tekst === 'string' && tekst.trim() ? tekst.trim() : null;
+}
+
+/* ── MyKid-støy ──
+   Teller hvor mange dager hver rutine går igjen. En rutine som står
+   hver dag (hvilestund, lek, samling) er barnehagedagen selv og
+   trenger ikke egen boks. Telles én gang per kalenderfil. */
+const rutineTelling = new WeakMap();
+function gjentattRutine(p) {
+  if (p.kilde !== 'mykid' || p.type !== 'rutine' || !kalenderFil?.dager) return false;
+  let telling = rutineTelling.get(kalenderFil);
+  if (!telling) {
+    telling = new Map();
+    Object.values(kalenderFil.dager).forEach(dag => {
+      new Set(dag.filter(x => x.kilde === 'mykid' && x.type === 'rutine')
+        .map(x => `${x.barn}|${x.tittel}`))
+        .forEach(n => telling.set(n, (telling.get(n) || 0) + 1));
+    });
+    rutineTelling.set(kalenderFil, telling);
+  }
+  return (telling.get(`${p.barn}|${p.tittel}`) || 0) >= CONFIG.mykidGjentattMin;
+}
+
+/* Vigilo-meldingen lagres som en «oppgave» på familien i Supabase,
+   så iPaden og telefonene ser det samme. Gir ingen stjerner. */
+const rundkjoringErSendt = noekkel =>
+  (stjerner[noekkel]?.familie || []).includes('rundkjoring');
+
+/* ── Levering og henting ──
+   Lagres som oppgavene leverer-jorgen / leverer-ida på familien i
+   Supabase, samme vei som stjernene. Gir ingen stjerner. */
+const forelder = id => CONFIG.foreldre.find(f => f.id === id);
+const annenForelder = id => CONFIG.foreldre.find(f => f.id !== id);
+
+function fordelingFor(noekkel, isoUkedag) {
+  const lagret = (stjerner[noekkel]?.familie || []).find(o => o.startsWith('leverer-'));
+  return lagret ? lagret.slice(8) : (CONFIG.fordelingStandard?.[isoUkedag] || null);
+}
+
+/* Ett trykk: ikke fordelt → første forelder → andre → ikke fordelt.
+   Med fast mønster byttes det bare mellom de to. */
+function byttFordeling(noekkel, isoUkedag) {
+  const naa = fordelingFor(noekkel, isoUkedag);
+  const ider = CONFIG.foreldre.map(f => f.id);
+  const rekke = CONFIG.fordelingStandard?.[isoUkedag] ? ider : [null, ...ider];
+  const neste = rekke[(rekke.indexOf(naa) + 1) % rekke.length];
+
+  if (!stjerner[noekkel]) stjerner[noekkel] = {};
+  const liste = (stjerner[noekkel].familie || []).filter(o => !o.startsWith('leverer-'));
+  stjerner[noekkel].familie = neste ? [...liste, 'leverer-' + neste] : liste;
+  skrivLokalt();
+  ider.forEach(id => lagreTilSky('familie', 'leverer-' + id, noekkel, id === neste));
+}
+
+const harHverdag = ukedag => CONFIG.barn.some(b => (RAMMER[b.id]?.[ukedag] || []).length);
+
+/* ── Klesråd ──
+   Én lapp per sted barna er på den dagen. Er rådet likt begge steder,
+   blir det én lapp. Regnes ut fra været, ikke fra noen plan. */
+function klesraad(noekkel, ukedag) {
+  const perSted = new Map();
+  CONFIG.barn.forEach(b => {
+    if (b.vaersted === undefined || !(RAMMER[b.id]?.[ukedag] || []).length) return;
+    if (!perSted.has(b.vaersted)) perSted.set(b.vaersted, []);
+    perSted.get(b.vaersted).push(b);
+  });
+
+  const raad = [...perSted.entries()].map(([sted, barn]) => {
+    const v = dagsvaer(sted, noekkel);
+    if (!v) return null;
+    const grunn = CONFIG.klesraad.find(r => v.folesMin < r.under)?.tekst;
+    if (!grunn) return null;
+    const sno = [71, 73, 75, 77, 85, 86].includes(v.kode);
+    const vaatt = v.mm >= 0.5
+      ? (sno ? 'vinterstøvler' : (v.maks <= 2 ? 'vanntett ytterst og ekstra votter' : 'regntøy og støvler'))
+      : '';
+    return { sted: CONFIG.steder[sted].navn, barn, tekst: vaatt ? `${grunn}, ${vaatt}` : grunn };
+  }).filter(Boolean);
+
+  if (!raad.length) return [];
+  if (raad.every(r => r.tekst === raad[0].tekst)) {
+    return [{ barn: 'familie', kilde: 'klaer', tekst: `🧥 ${raad[0].tekst}` }];
+  }
+  return raad.map(r => ({ barn: r.barn[0].id, kilde: 'klaer', tekst: `🧥 ${r.sted}: ${r.tekst}` }));
+}
+
+/* ── Nedtelling ──
+   Merkedager pluss heldagsavtaler med et av nedtellingsordene.
+   Det i dag står allerede som heldagslapp, så det telles fra i morgen. */
+function nedtelling(fra) {
+  const start = new Date(fra); start.setHours(0, 0, 0, 0);
+  const dagerTil = d => Math.round((d - start) / 86400000);
+  const kandidater = [];
+
+  CONFIG.merkedager.forEach(m => {
+    const [mm, dd] = m.dato.split('-').map(Number);
+    [start.getFullYear(), start.getFullYear() + 1].forEach(aar =>
+      kandidater.push({ d: new Date(aar, mm - 1, dd), tekst: m.tekst, ikon: m.ikon }));
+  });
+
+  const ord = CONFIG.nedtellingOrd.map(o => o.toLowerCase());
+  Object.entries(kalenderFil?.dager || {}).forEach(([noekkel, liste]) => {
+    liste.filter(p => p.heldags && p.kilde !== 'mykid' && !p.stengt
+        && ord.some(o => p.tittel.toLowerCase().includes(o)))
+      .forEach(p => {
+        const [aa, mm, dd] = noekkel.split('-').map(Number);
+        kandidater.push({ d: new Date(aa, mm - 1, dd), tekst: p.tittel.replace(/!+$/, ''),
+          ikon: /bursdag/i.test(p.tittel) ? '🎂' : '✨' });
+      });
+  });
+
+  return kandidater
+    .map(k => ({ ...k, dager: dagerTil(k.d) }))
+    .filter(k => k.dager >= 1 && k.dager <= CONFIG.nedtellingDager)
+    .sort((a, b) => a.dager - b.dager)
+    .filter((k, i, alle) => alle.findIndex(x => x.tekst === k.tekst) === i);
 }
 
 function byggDag(offset = dagOffset) {
@@ -1443,7 +1781,7 @@ function byggDag(offset = dagOffset) {
   const fraFil = kalenderFil?.dager?.[noekkel] || [];
   const manuelle = (manueltFil?.hendelser || []).filter(h => h.dato === noekkel);
 
-  const dagens  = [...fraFil.filter(p => !p.heldags && p.type !== 'husk'), ...manuelle];
+  const dagens  = [...fraFil.filter(p => !p.heldags && p.type !== 'husk' && !gjentattRutine(p)), ...manuelle];
   const heldags = fraFil.filter(p => p.heldags);
   const husk    = [
     ...fraFil.filter(p => p.type === 'husk').map(p => ({ barn: p.barn, tekst: p.tittel })),
@@ -1499,8 +1837,9 @@ function byggDag(offset = dagOffset) {
       .sort((a, b) => tilDesimal(a.start) - tilDesimal(b.start))
       .forEach(p => husk.push({
         barn: p.barn,
-        tekst: `<b>${p.start}</b> ${p.tittel}`,
-        kilde: 'senere'
+        tekst: `<b>${esc(p.start)}</b> ${esc(p.tittel)}`,
+        kilde: 'senere',
+        html: true
       }));
   }
 
@@ -1508,6 +1847,84 @@ function byggDag(offset = dagOffset) {
     const tekst = 'Gymtøy og gymsko';
     if (!husk.some(h => h.tekst === tekst)) husk.unshift({ barn: p.barn, tekst });
   });
+
+  /* Henting: hvilke vinduer gjelder i dag, og krasjer noe i
+     familiekalenderen med dem? Bare barn med skole- eller
+     barnehagedag, og ikke når barnehagen er stengt. */
+  const rundkjoringSendt = rundkjoringErSendt(noekkel);
+  const leverer = harHverdag(ukedag) ? fordelingFor(noekkel, isoDag(dato)) : null;
+  const henter = leverer ? annenForelder(leverer) : null;
+  const hentinger = [];
+  const kollisjoner = [];
+  const voksenAvtaler = poster.filter(p => p.barn === 'familie' && p.start && p.slutt);
+
+  (CONFIG.henting || []).forEach(h => {
+    const barn = h.barn.filter(id =>
+      (RAMMER[id]?.[ukedag] || []).length && !heldags.some(x => x.barn === id && x.stengt));
+    if (!barn.length) return;
+
+    const krasj = voksenAvtaler.filter(a => overlapper(a, h));
+    const rundkj = rundkjoringSendt && barn.includes(CONFIG.rundkjoring?.barn);
+    barn.forEach(id => hentinger.push({
+      barn: id, start: h.start, slutt: h.slutt, kollisjon: krasj.length > 0,
+      tekst: rundkj
+        ? `🚶 ${henter ? henter.navn + ' · ' : ''}${CONFIG.rundkjoring.sted} ${h.start}`
+        : `🚗 ${henter ? henter.navn : 'Henting'} ${h.start}`
+    }));
+    krasj.forEach(a => {
+      let k = kollisjoner.find(x => x.avtale === a);
+      if (!k) kollisjoner.push(k = { avtale: a, hvem: [], tider: [] });
+      k.hvem.push(h.navn); k.tider.push(h.start);
+    });
+  });
+
+  // Det som står først i huskelinjen, i denne rekkefølgen
+  const foran = [];
+
+  // Kort med vilje: strekene i kolonnene viser allerede hvem det gjelder
+  kollisjoner.forEach(k => foran.push({
+    barn: 'familie', kilde: 'kollisjon',
+    tekst: `⚠️ ${henter ? henter.navn + ' henter, men' : 'Hvem henter?'} «${k.avtale.tittel}» `
+      + `krasjer med ${[...new Set(k.tider)].join(' og ')}`
+  }));
+
+  /* Fordelingen. Ikke fordelt: lappen står hele dagen og kan trykkes.
+     Fordelt: står om morgenen og kvelden før, siden hentestrekene
+     viser navnet resten av dagen. */
+  if (harHverdag(ukedag)) {
+    const morgen = offset !== 0 || naaDesimal() < 9;
+    if (!leverer || morgen) {
+      foran.push({
+        barn: 'familie', kilde: 'handling', handling: 'fordeling',
+        tekst: leverer
+          ? `🚗 ${forelder(leverer).navn} leverer · ${henter.navn} henter`
+          : '🚗 Hvem leverer og henter? Trykk for å fordele'
+      });
+    }
+  }
+
+  /* Vigilo-lappen. Står fram til fristen på selve dagen, og blir
+     stående med hake resten av dagen når den er trykket. */
+  const rk = CONFIG.rundkjoring;
+  if (rk && (RAMMER[rk.barn]?.[ukedag] || []).length) {
+    const fristPassert = offset === 0 && naaDesimal() >= tilDesimal(rk.frist);
+    if (rundkjoringSendt || !fristPassert) {
+      const navn = finnBarn(rk.barn)?.navn || '';
+      foran.push({
+        barn: rk.barn, kilde: 'handling', handling: 'rundkjoring', gjort: rundkjoringSendt,
+        tekst: rundkjoringSendt
+          ? `${navn} går til ${rk.sted.toLowerCase()}`
+          : `🚶 ${rk.sted}? Send Vigilo før ${rk.frist}`
+      });
+    }
+  }
+
+  // Middagen er spørsmålet som stilles oftest
+  const middag = middagFor(dato);
+  if (middag) foran.push({ barn: 'familie', tekst: `🍽️ ${middag}`, kilde: 'middag' });
+
+  foran.push(...klesraad(noekkel, ukedag));
+  husk.unshift(...foran);
 
   /* Lekser hører ikke til et klokkeslett. Skolen gir dem for uken,
      med eventuell frist. Derfor står de i kolonneoverskriften og på
@@ -1524,6 +1941,7 @@ function byggDag(offset = dagOffset) {
   }
 
   return { rammer, poster, heldags, husk, lekser, dato, noekkel, uke, ukedag,
+           hentinger, kollisjoner,
            aksMangler: ukedag >= 1 && ukedag <= 5
              && !(aksFil?.[String(uke)]?.[String(ukedag)] || []).filter(Boolean).length };
 }
@@ -1557,14 +1975,30 @@ let vaerData = null;
 async function hentVaer() {
   const lat = CONFIG.steder.map(s => s.lat).join(',');
   const lon = CONFIG.steder.map(s => s.lon).join(',');
+  /* Åtte dager, så ukesvisningen får vær på hele inneværende uke.
+     Tidslinjen bruker fortsatt bare i dag og i morgen. */
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
     + `&current=temperature_2m,apparent_temperature,weather_code`
     + `&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code`
-    + `&timezone=Europe%2FOslo&forecast_days=3`;
+    + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum`
+    + `&timezone=Europe%2FOslo&forecast_days=8`;
+
+  const hent = async modell => {
+    const svar = await fetch(url + (modell ? `&models=${modell}` : ''));
+    if (!svar.ok) throw new Error('Vær ' + svar.status);
+    const json = await svar.json();
+    const liste = Array.isArray(json) ? json : [json];
+    // Et svar uten temperaturer er like ubrukelig som et som feiler
+    if (liste.some(d => d.error || d.hourly?.temperature_2m?.[0] == null)) {
+      throw new Error('Tomt værsvar');
+    }
+    return liste;
+  };
 
   try {
-    const svar = await (await fetch(url)).json();
-    const liste = Array.isArray(svar) ? svar : [svar];
+    let liste;
+    try { liste = await hent(CONFIG.vaermodell); }
+    catch (e) { liste = await hent(null); }
 
     vaerData = liste.map((d, i) => ({
       sted: CONFIG.steder[i],
@@ -1574,15 +2008,32 @@ async function hentVaer() {
         temp: d.hourly.temperature_2m[j],
         foles: d.hourly.apparent_temperature[j],
         mm: d.hourly.precipitation[j],
-        sannsyn: d.hourly.precipitation_probability[j],
+        sannsyn: d.hourly.precipitation_probability?.[j],
         kode: d.hourly.weather_code[j]
+      })),
+      dager: (d.daily?.time || []).map((t, j) => ({
+        dato: t,
+        kode: d.daily.weather_code[j],
+        maks: d.daily.temperature_2m_max[j],
+        min: d.daily.temperature_2m_min[j],
+        mm: d.daily.precipitation_sum[j]
       }))
     }));
   } catch (e) {
     console.warn('Klarte ikke hente vær.', e);
-    vaerData = null;
+    // Beholder forrige vær heller enn å blanke det ut ved ett feilkall
   }
   tegnVaertopp();
+}
+
+/* Én linje vær til ukesvisningen, for hovedstedet */
+function ukedagVaer(noekkel) {
+  const d = vaerData?.[0]?.dager?.find(x => x.dato === noekkel);
+  if (!d || d.maks == null) return '';
+  return `<div class="ud-vaer"><span class="ik">${ikon(d.kode)}</span>`
+    + `<span>${Math.round(d.min)}°/${Math.round(d.maks)}°</span>`
+    + (d.mm >= 1 ? `<span class="mm">${Math.round(d.mm)} mm</span>` : '')
+    + `</div>`;
 }
 
 const timerForDag = (sted, noekkel) =>
@@ -1778,9 +2229,10 @@ function tegnRutenett(data) {
           ${kolonneStjerner(barn, data.noekkel)}
         </div>
         ${kolonneLekser(barn, data)}
+        ${id === 'familie' ? kolonneNedtelling(data, heldags.length ? 1 : 2) : ''}
         ${id === 'sofia' && data.aksMangler
           ? `<div class="mangler">AKS-plan mangler for uke ${data.uke}</div>` : ''}
-        ${heldags.length ? `<div class="heldags">${heldags.map(h => `<span class="${h.stengt ? 'stengt' : ''}">${h.tittel}</span>`).join('')}</div>` : ''}
+        ${heldags.length ? `<div class="heldags">${heldags.map(h => `<span class="${h.stengt ? 'stengt' : ''}">${esc(h.tittel)}</span>`).join('')}</div>` : ''}
       </div>
       <div class="spor"></div>`;
 
@@ -1795,6 +2247,7 @@ function tegnRutenett(data) {
 
     data.rammer.filter(r => r.barn === id).forEach(r => spor.appendChild(lagRamme(r)));
     data.poster.filter(p => p.barn === id).forEach(p => spor.appendChild(lagPost(p)));
+    (data.hentinger || []).filter(h => h.barn === id).forEach(h => spor.appendChild(lagHentestrek(h)));
 
     rutenett.appendChild(kol);
   });
@@ -1845,8 +2298,27 @@ function lagRamme(r) {
   el.className = 'ramme';
   el.style.top = posisjon(start) + '%';
   el.style.height = (posisjon(slutt) - posisjon(start)) + '%';
-  el.innerHTML = `<span class="r-navn">${r.tittel}</span>`;
+  el.innerHTML = `<span class="r-navn">${esc(r.tittel)}</span>`;
   return el;
+}
+
+function lagHentestrek(h) {
+  const el = document.createElement('div');
+  el.className = 'hentestrek' + (h.kollisjon ? ' kollisjon' : '');
+  el.style.top = posisjon(Math.max(tilDesimal(h.start), CONFIG.dagStart)) + '%';
+  el.innerHTML = `<span>${esc(h.tekst)}</span>`;
+  return el;
+}
+
+/* Familiekolonnen har ingen vær, stjerner eller lekser, så her er
+   det plass til nedtellingen. Én linje når det også er heldagslapp,
+   så den faste overskriftshøyden holder. */
+function kolonneNedtelling(data, maks) {
+  const liste = nedtelling(data.dato).slice(0, maks);
+  if (!liste.length) return '';
+  return `<div class="kol-nedtelling">${liste.map(k =>
+    `<div>${k.ikon} ${esc(k.tekst)} <b>${k.dager === 1 ? 'i morgen' : `om ${k.dager} dager`}</b></div>`
+  ).join('')}</div>`;
 }
 
 function lagPost(p) {
@@ -1874,8 +2346,8 @@ function lagPost(p) {
   const meta = p.sted ? `${tid} · ${p.sted}` : tid;
 
   el.innerHTML = `
-    <div class="p-tittel">${p.tittel}</div>
-    <div class="p-meta">${meta}</div>
+    <div class="p-tittel">${esc(p.tittel)}</div>
+    <div class="p-meta">${esc(meta)}</div>
     ${p.kilde === 'mykid' ? '<div class="merke"></div>' : ''}`;
 
   return el;
@@ -1942,9 +2414,26 @@ function tegnHusk(husk) {
   if (!husk.length) { boks.innerHTML = '<span class="husk-tom">Ingenting spesielt</span>'; return; }
   boks.innerHTML = husk.map(h => {
     const b = finnBarn(h.barn);
-    const merke = h.kilde === 'ai' ? ' ai' : (h.kilde === 'senere' ? ' senere' : '');
-    return `<div class="husk-post${merke}" style="--f:${b.farge}"><i></i><span>${h.tekst}</span></div>`;
+    const merke = ['ai', 'senere', 'middag', 'kollisjon', 'handling'].includes(h.kilde) ? ' ' + h.kilde : '';
+    const farge = ['middag', 'kollisjon'].includes(h.kilde) ? '' : ` style="--f:${b?.farge || 'var(--tekst-dus)'}"`;
+    const handling = h.handling
+      ? ` role="button" data-handling="${h.handling}"` : '';
+    return `<div class="husk-post${merke}${h.gjort ? ' gjort' : ''}"${farge}${handling}>`
+      + `<i></i><span>${h.html ? h.tekst : esc(h.tekst)}</span></div>`;
   }).join('');
+
+  /* Vigilo-lappen: trykk når meldingen er sendt, trykk igjen for å
+     angre. Gjelder dagen som vises, så kvelden før går også. */
+  boks.querySelector('[data-handling="fordeling"]')?.addEventListener('click', () => {
+    if (!sisteData) return;
+    byttFordeling(sisteData.noekkel, isoDag(sisteData.dato));
+    tegnAlt();
+  });
+  boks.querySelector('[data-handling="rundkjoring"]')?.addEventListener('click', () => {
+    if (!sisteData) return;
+    vipp('familie', 'rundkjoring', sisteData.noekkel);
+    tegnAlt();
+  });
 }
 
 function tegnDato() {
@@ -2044,6 +2533,14 @@ function manglerForUke(start) {
   const savnet = [];
   if (!harNoe(aksFil)) savnet.push('AKS-plan');
   if (!harNoe(lekseFil)) savnet.push('lekser');
+
+  // Bare dagene som gjenstår teller. Det som er passert, er passert.
+  const idag0 = new Date(new Date().setHours(0, 0, 0, 0));
+  const ufordelt = [...Array(5)].some((_, i) => {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    return d >= idag0 && harHverdag(d.getDay()) && !fordelingFor(datoNoekkel(d), isoDag(d));
+  });
+  if (ufordelt) savnet.push('fordeling av levering og henting');
   return savnet;
 }
 
@@ -2069,8 +2566,10 @@ function tegnUke() {
     html += `<div class="uke-hode ${erIdag ? 'idag' : ''} ${helg ? 'helg' : ''}">
       <div class="ud">${KORT[i]}</div>
       <div class="ud-dato">${dag.dato.getDate()}. ${MAANEDER[dag.dato.getMonth()].slice(0,3)}</div>
+      ${ukedagVaer(dag.noekkel)}
     </div>`;
   });
+  const cellKlasse = dag => 'uke-celle' + (dag.noekkel === idagN ? ' idag' : '');
 
   [...CONFIG.barn, { id: 'familie', navn: CONFIG.familie.navn, farge: CONFIG.familie.farge }]
     .forEach(barn => {
@@ -2079,16 +2578,45 @@ function tegnUke() {
       dager.forEach(dag => {
         const heldags = dag.data.heldags.filter(h => h.barn === barn.id);
         const poster = dag.data.poster.filter(p => p.barn === barn.id && verdtAaVise(p));
+        const krasj = barn.id === 'familie'
+          ? (dag.data.kollisjoner || []).map(k =>
+              `<div class="ue kollisjon">⚠️ Krasjer med henting<small>${esc(k.avtale.tittel)} ${esc(k.avtale.start)}</small></div>`).join('')
+          : '';
 
         const innhold =
           heldags.map(h =>
-            `<div class="ue ${h.stengt ? 'stengt' : ''}" style="--f:${barn.farge}">${h.tittel}</div>`).join('')
+            `<div class="ue ${h.stengt ? 'stengt' : ''}" style="--f:${barn.farge}">${esc(h.tittel)}</div>`).join('')
           + poster.map(p =>
-            `<div class="ue" style="--f:${barn.farge}">${p.tittel}<small>${p.start}</small></div>`).join('');
+            `<div class="ue" style="--f:${barn.farge}">${esc(p.tittel)}<small>${esc(p.start)}</small></div>`).join('')
+          + krasj;
 
-        html += `<div class="uke-celle">${innhold}</div>`;
+        html += `<div class="${cellKlasse(dag)}">${innhold}</div>`;
       });
     });
+
+  // Middagsraden vises bare når uken har en plan
+  /* Levering og henting. Ett trykk per dag bytter hvem som leverer;
+     den andre henter. Fordeles helst på søndag, men kan endres når som helst. */
+  html += `<div class="uke-navn" style="--f:var(--tekst-dus)">Levering</div>`;
+  dager.forEach(dag => {
+    const ukedag = dag.dato.getDay();
+    if (!harHverdag(ukedag)) { html += `<div class="${cellKlasse(dag)}"></div>`; return; }
+    const lev = fordelingFor(dag.noekkel, isoDag(dag.dato));
+    const innhold = lev
+      ? `<b>${esc(forelder(lev).navn)}</b> leverer<small>${esc(annenForelder(lev).navn)} henter</small>`
+      : `Fordel<small>trykk</small>`;
+    html += `<div class="${cellKlasse(dag)}"><button class="fordel${lev ? ' satt' : ''}"`
+      + ` data-fordel="${dag.noekkel}" data-iso="${isoDag(dag.dato)}">${innhold}</button></div>`;
+  });
+
+  const middager = dager.map(dag => middagFor(dag.dato));
+  if (middager.some(Boolean)) {
+    html += `<div class="uke-navn" style="--f:var(--mat)">Middag</div>`;
+    dager.forEach((dag, i) => {
+      html += `<div class="${cellKlasse(dag)}">${
+        middager[i] ? `<div class="ue middag">${esc(middager[i])}</div>` : ''}</div>`;
+    });
+  }
 
   // Lekseraden
   const sofiafarge = CONFIG.barn.find(b => b.id === 'sofia')?.farge || 'var(--tekst-dus)';
@@ -2099,9 +2627,9 @@ function tegnUke() {
     const l = [];
     if (d === 1) lekseListe(uke, 'uken').forEach(x => l.push([x.tekst, 'Hele uken']));
     if (d >= 1 && d <= 5) lekseListe(uke, String(d)).forEach(x => l.push([x.tekst, 'Frist']));
-    html += `<div class="uke-celle">${
+    html += `<div class="${cellKlasse(dag)}">${
       l.map(([x, merke]) =>
-        `<div class="ue lekse" style="--f:${sofiafarge}">${x}<small>${merke}</small></div>`).join('')
+        `<div class="ue lekse" style="--f:${sofiafarge}">${esc(x)}<small>${merke}</small></div>`).join('')
     }</div>`;
   });
 
@@ -2112,6 +2640,13 @@ function tegnUke() {
   }
 
   boks.innerHTML = html;
+
+  boks.querySelectorAll('[data-fordel]').forEach(knapp => {
+    knapp.addEventListener('click', () => {
+      byttFordeling(knapp.dataset.fordel, Number(knapp.dataset.iso));
+      tegnAlt();
+    });
+  });
 
   /* Beskjed om hva som ikke er fylt ut. Vises der planleggingen
      faktisk skjer, ikke først på mandag morgen. */
@@ -2380,7 +2915,7 @@ function tegnStjerneside() {
     html += `<div class="ss-melding">Stjernene kan ikke lagres her.
       Åpne tavla i Safari eller Chrome i stedet for i en innebygd visning.</div>`;
     side.innerHTML = html;
-    document.getElementById('ssTilbake').addEventListener('click', tilbakeFraStjerner);
+    document.getElementById('ssTilbake')?.addEventListener('click', tilbakeFraStjerner);
     return;
   }
 
@@ -2481,7 +3016,7 @@ function tegnStjerneside() {
 
   side.innerHTML = html;
 
-  document.getElementById('ssTilbake').addEventListener('click', tilbakeFraStjerner);
+  document.getElementById('ssTilbake')?.addEventListener('click', tilbakeFraStjerner);
 
   side.querySelectorAll('.orute').forEach(rute => {
     rute.addEventListener('click', () => {
@@ -2610,7 +3145,7 @@ function tegnLekseside() {
       html += `<div class="ls-post ${gjort ? 'gjort' : ''} ${passert ? 'passert' : ''}"
                  style="--f:${farge}" data-lekse="${f.id}">
         <span class="ls-hake">${gjort ? '⭐' : ''}</span>
-        <span class="ls-tekst">${f.tekst}</span>
+        <span class="ls-tekst">${esc(f.tekst)}</span>
         <span class="ls-frist">${gjort ? 'gjort' : (passert ? 'passert' : fristTekst(f.frist, ukedag))}</span>
       </div>`;
     });
@@ -2623,7 +3158,7 @@ function tegnLekseside() {
       const gjort = lekseGjort(l.id);
       html += `<div class="ls-post ${gjort ? 'gjort' : ''}" style="--f:${farge}" data-lekse="${l.id}">
         <span class="ls-hake">${gjort ? '⭐' : ''}</span>
-        <span class="ls-tekst">${l.tekst}</span>
+        <span class="ls-tekst">${esc(l.tekst)}</span>
         ${gjort ? '<span class="ls-frist">gjort</span>' : ''}
       </div>`;
     });
@@ -2633,16 +3168,16 @@ function tegnLekseside() {
   const info = (u.info || []).filter(Boolean);
   if (info.length) {
     html += `<div class="ls-bolk"><h3>Ukens informasjon</h3>`;
-    info.forEach(x => { html += `<div class="ls-info">${x}</div>`; });
+    info.forEach(x => { html += `<div class="ls-info">${esc(x)}</div>`; });
     html += `</div>`;
   }
 
   if (u.tema) {
-    html += `<div class="ls-bolk"><h3>Tema</h3><div class="ls-info">${u.tema}</div></div>`;
+    html += `<div class="ls-bolk"><h3>Tema</h3><div class="ls-info">${esc(u.tema)}</div></div>`;
   }
 
   side.innerHTML = html;
-  document.getElementById('lsTilbake').addEventListener('click', tilbakeFraLekser);
+  document.getElementById('lsTilbake')?.addEventListener('click', tilbakeFraLekser);
 
   const noekkel = datoNoekkel(idag);
   side.querySelectorAll('[data-lekse]').forEach(post => {
@@ -2733,8 +3268,7 @@ function tegnAlt() {
     tegnUke();
     tegnDato();
     tegnHusk([]);
-    document.getElementById('varsel').hidden = !kalenderFeil;
-    if (kalenderFeil) document.getElementById('varsel').textContent = `Bare Sofia vises: ${kalenderFeil}`;
+    tegnDatavarsel();
     return;
   }
 
@@ -2745,14 +3279,24 @@ function tegnAlt() {
   tegnRutenett(sisteData);
   tegnHusk(sisteData.husk);
   tegnVaertopp();
+  tegnDatavarsel();
+}
 
+/* Én beskjed om datakilden, nederst. Feil går foran foreldet.
+   Statusprikken blir rød i begge tilfeller. */
+function tegnDatavarsel() {
   const varsel = document.getElementById('varsel');
-  if (kalenderFeil) {
-    varsel.textContent = `Bare Sofia vises: ${kalenderFeil}`;
-    varsel.hidden = false;
-  } else {
-    varsel.hidden = true;
+  const status = document.getElementById('status');
+  const foreldet = kalenderFeil ? null : kalenderForeldet();
+  const tekst = kalenderFeil
+    ? (kalenderFil ? `Viser sist lagrede kalender: ${kalenderFeil}` : `Bare Sofia vises: ${kalenderFeil}`)
+    : foreldet;
+  if (varsel) {
+    varsel.textContent = tekst || ''; varsel.hidden = !tekst;
+    // Over huskelinjen, uansett hvor mange linjer den har fått
+    varsel.style.bottom = ((document.querySelector('.husk')?.offsetHeight || 52) + 10) + 'px';
   }
+  status?.classList.toggle('feil', !!tekst);
 }
 
 async function last() {
@@ -2761,11 +3305,11 @@ async function last() {
     await hentKalenderfil();
     await hentStjernerFraSky();
     tegnAlt();
-    status.classList.remove('feil');
   } catch (e) { console.error(e); status.classList.add('feil'); }
 }
 
 lesLokalt();
+const fraLager = lesDatalager();
 
 let visning = 'dag';
 
@@ -2835,6 +3379,12 @@ try {
 
 settTema(true);
 oppdaterKlokke();
+
+/* Tegn med det som lå lagret før nettet svarer. Ferske data
+   tegnes over i løpet av et sekund eller to. */
+if (fraLager) {
+  try { tegnAlt(); } catch (e) { console.warn('Kunne ikke tegne fra lager', e); }
+}
 hentVaer().then(() => { if (sisteData) tegnAlt(); });
 last().then(() => {
   // Åpnet via #stjerner, for eksempel fra et eget ikon på Hjem-skjermen
