@@ -2658,7 +2658,9 @@ function tegnOppsett(melding = '') {
       <div class="li-melding">${esc(melding)}</div>
     </form>`;
 
-  side.querySelector('[data-tilbake]')?.addEventListener('click', () => { location.hash = 'legginn'; });
+  side.querySelector('[data-tilbake]')?.addEventListener('click', () => {
+    history.replaceState(null, '', '#legginn'); window.skyRute();
+  });
   side.querySelectorAll('[data-ny]').forEach(b => b.addEventListener('click', () => {
     const maal = { tomming: ['opTomming', radTomming], bursdager: ['opBursdager', radBursdag], premier: ['opPremier', radPremie], husarbeid: ['opHusarbeid', radHus] }[b.dataset.ny];
     document.getElementById(maal[0]).insertAdjacentHTML('beforeend', maal[1]());
@@ -2837,9 +2839,11 @@ window.visPremier = function (barnId) {
 };
 
 /* ── Sider og adresser: #legginn, #oppsett, #dagen-sebastian ── */
+/* Tilbake-knappene går alltid dit de sier, uavhengig av historikken.
+   history.back() kunne ende på Oppsett hvis man hadde vært innom der. */
 function lukkSkyside() {
-  if (/^#(legginn|oppsett|dagen-)/.test(location.hash)) history.length > 1 ? history.back() : (location.hash = '');
-  else window.skyRute();
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.skyRute();
 }
 
 let skysideVar = false;
