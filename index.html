@@ -1800,6 +1800,125 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 .premie-annet input { flex: 1; }
 .premie-annet button { font: inherit; font-weight: 700; padding: 0 16px; border-radius: 9px; border: none; background: var(--tekst); color: var(--ink); cursor: pointer; }
 
+
+/* ══ TELEFON ══ Egen listevisning under 700 punkter. iPaden påvirkes ikke. */
+.mobil, .mobilmeny { display: none; }
+@media (max-width: 700px) {
+  .tavle > .topp, .tavle > .rutenett, .tavle > .uke, .tavle > .husk { display: none !important; }
+  .mobil:not([hidden]) {
+    display: block; position: fixed; inset: 0; z-index: 40; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    background: var(--ink); color: var(--tekst);
+    padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 92px);
+  }
+  .mobilmeny:not([hidden]) {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    background: var(--panel); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .varsel { bottom: calc(env(safe-area-inset-bottom) + 76px) !important; }
+}
+.mobilmeny button {
+  font: inherit; font-size: 13px; color: var(--tekst-dus); background: none; border: 0;
+  min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  cursor: pointer;
+}
+.mobilmeny button .mi { font-size: 21px; line-height: 1; }
+.mobilmeny button.aktiv { color: var(--tekst); font-weight: 600; }
+.mobilmeny button:active { transform: scale(0.95); }
+
+.m-topp { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 2px 2px 12px; }
+.m-dag { font-family: 'Anton', Impact, sans-serif; font-size: 26px; letter-spacing: 0.02em; text-transform: uppercase; }
+.m-dato { color: var(--tekst-dus); font-size: 15px; margin-left: 6px; }
+.m-vaer { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--tekst-dus); white-space: nowrap; }
+.m-vaer .yr, .m-vaer img { width: 26px; height: 26px; }
+
+.m-blokk { margin-bottom: 14px; }
+.m-blokk h3 {
+  font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--tekst-dus); margin: 0 2px 6px;
+}
+.m-varsel {
+  display: block; width: 100%; text-align: left; font: inherit; font-size: 15px; font-weight: 600;
+  color: var(--naa-tekst); background: color-mix(in srgb, var(--naa) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--naa) 30%, transparent); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 8px; min-height: 48px; cursor: pointer;
+}
+.m-varsel small { display: block; font-weight: 400; font-size: 13px; opacity: 0.8; margin-top: 2px; }
+div.m-varsel { cursor: default; }
+
+.m-henting {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  text-align: left; font: inherit; color: var(--tekst); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; min-height: 56px; cursor: pointer;
+}
+.m-henting b { display: block; font-size: 16px; }
+.m-henting small { display: block; font-size: 14px; color: var(--tekst-dus); margin-top: 2px; }
+.m-henting small .krasj { color: var(--naa-tekst); font-weight: 600; }
+.m-henting.ufordelt { border-color: color-mix(in srgb, var(--naa) 40%, transparent); }
+.m-bytt { font-size: 20px; color: var(--tekst-dus); }
+.m-henting:active, .m-sjekk:active, .m-varsel:active { transform: scale(0.98); }
+
+.m-barn {
+  background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--f);
+  border-radius: 12px; padding: 4px 14px 8px; margin-bottom: 8px;
+}
+.m-barn-topp {
+  display: flex; align-items: baseline; gap: 8px; width: 100%; background: none; border: 0; font: inherit;
+  color: var(--tekst); text-align: left; padding: 8px 0 4px; min-height: 44px; cursor: pointer;
+}
+.m-barn-topp[data-ingen-mer] { cursor: default; }
+.m-navn { font-family: 'Anton', Impact, sans-serif; font-size: 19px; letter-spacing: 0.02em; color: var(--f); text-transform: uppercase; }
+.m-status { flex: 1; font-size: 13px; color: var(--tekst-dus); }
+.m-pil { color: var(--tekst-dus); font-size: 14px; }
+.m-barn ul { list-style: none; margin: 0; padding: 0; }
+.m-barn li { font-size: 15px; padding: 4px 0; line-height: 1.35; }
+.m-barn li b { font-variant-numeric: tabular-nums; color: var(--tekst-dus); font-weight: 600; margin-right: 4px; }
+.m-barn li.viktig { font-weight: 600; }
+.m-lenke {
+  font: inherit; font-size: 14px; color: var(--f); background: none; border: 0; padding: 6px 0;
+  min-height: 44px; font-weight: 600; cursor: pointer;
+}
+
+.m-sjekk {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; font-size: 15px;
+  color: var(--tekst); background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 6px; min-height: 50px; cursor: pointer;
+}
+.m-sjekk i {
+  flex: 0 0 24px; height: 24px; border-radius: 7px;
+  border: 2px solid color-mix(in srgb, var(--f, var(--tekst-dus)) 70%, transparent);
+  display: grid; place-items: center; font-style: normal;
+}
+.m-sjekk.gjort { color: var(--tekst-dus); }
+.m-sjekk.gjort span { text-decoration: line-through; }
+.m-sjekk.gjort i { background: var(--f, var(--tekst-dus)); border-color: transparent; }
+.m-sjekk.gjort i::before { content: '✓'; color: var(--panel); font-weight: 700; font-size: 15px; }
+.m-sjekk small { color: var(--tekst-dus); font-size: 12px; margin-left: 4px; }
+.m-sjekk.stille { cursor: default; }
+.m-sjekk.stille i { border-style: dashed; }
+
+.m-info {
+  display: flex; align-items: center; gap: 10px; font-size: 15px; padding: 10px 14px; margin-bottom: 6px;
+  background: color-mix(in srgb, var(--f, var(--tekst-dus)) 9%, var(--panel)); border-radius: 12px; min-height: 44px;
+}
+.m-info::before { content: ''; flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--f, var(--tekst-dus)); }
+.m-lenkerad { width: 100%; text-align: left; font: inherit; font-size: 15px; color: var(--tekst); border: 0; cursor: pointer; }
+.m-lenkerad span { margin-left: auto; color: var(--tekst-dus); font-size: 20px; }
+.m-middag { font-size: 16px; padding: 12px 14px; background: color-mix(in srgb, var(--mat) 12%, var(--panel)); border-radius: 12px; }
+
+.m-bunn { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
+.m-bunn button {
+  font: inherit; font-size: 14px; color: var(--tekst); background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer;
+}
+
+/* Uken som kommer: overskriften skal ikke kuttes på telefonen */
+@media (max-width: 700px) {
+  .ss-topp { flex-wrap: wrap; row-gap: 4px; }
+  .ss-topp .ls-uke { flex-basis: 100%; order: 3; }
+}
 </style>
 </head>
 
@@ -1854,6 +1973,13 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
     </div>
   </footer>
 </div>
+<div class="mobil" id="mobil" hidden></div>
+<nav class="mobilmeny" id="mobilmeny" hidden>
+  <button type="button" data-meny="idag"><span class="mi">📅</span>I dag</button>
+  <button type="button" data-meny="imorgen"><span class="mi">🌅</span>I morgen</button>
+  <button type="button" data-meny="uken"><span class="mi">🗓️</span>Uken</button>
+  <button type="button" data-meny="legginn"><span class="mi">＋</span>Legg inn</button>
+</nav>
 <div class="status" id="status"></div>
 
 <script>
@@ -4861,7 +4987,7 @@ function tegnUka() {
       + `<span>Krasjer med henting: ${esc(k.avtale.tittel)}</span></div>`));
 
     data.husk
-      .filter(h => !['handling', 'kollisjon', 'middag', 'klaer', 'tomming'].includes(h.kilde))
+      .filter(h => !['handling', 'kollisjon', 'middag', 'klaer', 'tomming', 'husarbeid'].includes(h.kilde))
       .forEach(h => linjer.push(`<div class="uka-post" style="--f:${farge(h.barn)}"><i></i>`
         + `<span>${h.html ? h.tekst : esc(h.tekst)}</span></div>`));
 
@@ -5003,6 +5129,191 @@ const alleGjort = (barn, noekkel) => {
   return oppgaver.length > 0 && gjortIDag(barn.id, noekkel).length === oppgaver.length;
 };
 
+/* ══════════════════════════════════════════════════════════
+   TELEFON — egen visning på smale skjermer (under 700 punkter).
+   Samme data og de samme knappene som tavlen, bare som en liste
+   man leser ovenfra og ned. iPaden ser aldri denne.
+   ══════════════════════════════════════════════════════════ */
+const mobilMedia = window.matchMedia('(max-width: 700px)');
+const erMobil = () => mobilMedia.matches;
+const mobilApne = new Set();
+
+function mobilVaer(noekkel) {
+  const v = typeof dagsvaer === 'function' ? dagsvaer(0, noekkel) : null;
+  if (!v) return '';
+  const nedbor = v.mm >= 1 ? `${Math.round(v.mm)} mm` : 'tørt';
+  return `<span class="m-vaer">${ikon(v.kode)}<span>${v.min === v.maks ? v.min + '°' : `${v.min}° til ${v.maks}°`}, ${nedbor}</span></span>`;
+}
+
+function mobilTid(p) {
+  return p.start ? `<b>${esc(p.start)}</b> ` : '';
+}
+
+function tegnMobil(d) {
+  const boks = document.getElementById('mobil');
+  const meny = document.getElementById('mobilmeny');
+  if (!boks) return;
+  if (!erMobil()) { boks.hidden = true; if (meny) meny.hidden = true; return; }
+  boks.hidden = false; if (meny) meny.hidden = false;
+
+  const husk = d.husk || [];
+  const idag = datoNoekkel(new Date());
+  const ukedagNavn = UKEDAGER[d.dato.getDay()];
+  const datoTekst = `${d.dato.getDate()}. ${MAANEDER[d.dato.getMonth()]}`;
+  let html = `<div class="m-topp"><div><span class="m-dag">${esc(ukedagNavn)}</span>
+      <span class="m-dato">${esc(datoTekst)}</span></div>${mobilVaer(d.noekkel)}</div>`;
+
+  /* Må ordnes: bare når noe faktisk må gjøres */
+  const ordnes = husk.filter(h => h.kilde === 'kollisjon' || (h.handling === 'rundkjoring' && !h.gjort));
+  if (ordnes.length) {
+    html += `<div class="m-blokk">${ordnes.map(h => h.handling === 'rundkjoring'
+      ? `<button type="button" class="m-varsel" data-m="rundkjoring">${esc(h.tekst)}<small>Trykk når meldingen er sendt</small></button>`
+      : `<div class="m-varsel">${h.html ? h.tekst : esc(h.tekst)}</div>`).join('')}</div>`;
+  }
+
+  /* Levering og henting */
+  if (harHverdag(d.dato) && d.hentinger?.length) {
+    const leverer = fordelingFor(d.noekkel, isoDag(d.dato));
+    const henter = leverer ? CONFIG.foreldre.find(f => f.id !== leverer) : null;
+    const tider = (CONFIG.henting || []).map(h => {
+      const hent = d.hentinger.filter(x => h.barn.includes(x.barn));
+      if (!hent.length) return '';
+      const rk = CONFIG.rundkjoring;
+      const rundkj = rk && hent.some(x => x.barn === rk.barn) && rundkjoringErSendt(d.noekkel);
+      const navn = rundkj ? `${h.navn}, ${rk.sted.toLowerCase()}` : h.navn;
+      return `<span class="${hent.some(x => x.kollisjon) ? 'krasj' : ''}">${esc(h.start)} ${esc(navn)}</span>`;
+    }).filter(Boolean).join(' · ');
+    const tittel = leverer ? `${forelder(leverer).navn} leverer · ${henter.navn} henter` : 'Hvem leverer og henter?';
+    html += `<button type="button" class="m-henting${leverer ? '' : ' ufordelt'}" data-m="fordeling">
+        <span><b>${esc(tittel)}</b><small>${tider}</small></span><span class="m-bytt" aria-hidden="true">⇄</span></button>`;
+  }
+
+  /* Barna og familien: det spesielle, resten når man trykker */
+  const senere = husk.filter(h => h.kilde === 'senere');
+  const rader = [...CONFIG.barn.map(b => b.id), 'familie'].map(id => {
+    const b = finnBarn(id);
+    const alle = (d.poster || []).filter(p => p.barn === id && !p.heldags)
+      .sort((a, c) => tilDesimal(a.start) - tilDesimal(c.start));
+    const spesielle = alle.filter(p => id === 'familie' || p.type === 'spesiell' || p.kilde === 'kalender'
+      || p.arena === 'aks' || p.arena === 'fritid');
+    const heldag = (d.heldags || []).filter(p => p.barn === id && !/dagens luke/i.test(p.tittel));
+    const sent = senere.filter(h => h.barn === id);
+    const r = id === 'familie' ? [] : rammerFor(id, d.dato);
+    const status = id === 'familie' ? '' : (r.length
+      ? r.map(x => `${x.tittel} ${x.start}–${x.slutt}`).join(' · ')
+      : (b?.undertekst === 'Barnehage' || b?.undertekst === 'Småbarn' ? 'Fri fra barnehagen' : 'Fri'));
+    const lekser = id === 'sofia' ? (d.lekser || []).filter(l => !l.gjort).length : 0;
+    const apen = mobilApne.has(id);
+    const vis = apen ? alle : spesielle;
+    const linjer = [
+      ...heldag.map(p => `<li>${esc(p.tittel)}</li>`),
+      ...vis.map(p => `<li${p.type === 'spesiell' ? ' class="viktig"' : ''}>${mobilTid(p)}${esc(p.tittel)}</li>`),
+      ...sent.map(h => `<li>${h.tekst}</li>`)
+    ];
+    if (id === 'familie' && !linjer.length) return '';
+    const mer = alle.length > spesielle.length;
+    return `<div class="m-barn" style="--f:${b?.farge || 'var(--tekst-dus)'}">
+        <button type="button" class="m-barn-topp" data-m-barn="${id}"${mer ? '' : ' data-ingen-mer'}>
+          <span class="m-navn">${esc(b?.navn || 'Familien')}</span>
+          <span class="m-status">${esc(status)}</span>
+          ${mer ? `<span class="m-pil">${apen ? '▴' : '▾'}</span>` : ''}
+        </button>
+        ${linjer.length ? `<ul>${linjer.join('')}</ul>` : ''}
+        ${lekser ? `<button type="button" class="m-lenke" data-m="lekser">${lekser} ${lekser === 1 ? 'lekse' : 'lekser'} igjen</button>` : ''}
+      </div>`;
+  }).join('');
+  html += `<div class="m-blokk">${rader}</div>`;
+
+  /* Å gjøre: husarbeid, frister, påfyll og påminnelser, til å krysse av */
+  const gjore = [];
+  if (window.haPlan && (CONFIG.husarbeid || []).length) {
+    const kveld = naaDesimal() >= (CONFIG.morgendagFra || 18);
+    let plan = null, trykkbar = false, merke = '';
+    if (d.noekkel === idag) { plan = haPlan(idag, 1)[0]; trykkbar = true; }
+    else {
+      const iDag = haPlan(idag, 1)[0];
+      if (kveld && iDag.dag.some(r => !r.gjort)) { plan = { dag: iDag.dag.filter(r => !r.gjort) }; trykkbar = true; merke = 'i dag'; }
+      else plan = haPlan(d.noekkel, 1)[0];
+    }
+    (plan?.dag || []).forEach(r => gjore.push(trykkbar
+      ? `<button type="button" class="m-sjekk${r.gjort ? ' gjort' : ''}" data-ha="${esc(r.o.id)}"><i></i><span>${r.glemt ? 'Glemt: ' : ''}${esc(r.o.ikon || '')} ${esc(r.o.navn)}${merke ? ` <small>${merke}</small>` : ''}</span></button>`
+      : `<div class="m-sjekk stille"><i></i><span>${esc(r.o.ikon || '')} ${esc(r.o.navn)}</span></div>`));
+  }
+  husk.filter(h => h.handling === 'sky' || h.handling === 'kvitter').forEach(h => gjore.push(
+    `<button type="button" class="m-sjekk${h.gjort ? ' gjort' : ''}" data-m="${h.handling}" data-id="${esc(h.id)}" style="--f:${finnBarn(h.barn)?.farge || 'var(--tekst-dus)'}"><i></i><span>${h.html ? h.tekst : esc(h.tekst)}</span></button>`));
+  const info = husk.filter(h => !['kollisjon', 'middag', 'senere', 'husarbeid'].includes(h.kilde)
+    && !['sky', 'kvitter', 'fordeling', 'rundkjoring'].includes(h.handling));
+  if (gjore.length) html += `<div class="m-blokk"><h3>Å gjøre</h3>${gjore.join('')}</div>`;
+  if (info.length) html += `<div class="m-blokk"><h3>Husk</h3>${info.map(h => h.handling === 'uka'
+      ? `<button type="button" class="m-info m-lenkerad" data-m="uka">${esc(h.tekst.replace(/\s*–\s*trykk.*$/i, ''))}<span>›</span></button>`
+      : `<div class="m-info" style="--f:${finnBarn(h.barn)?.farge || 'var(--tekst-dus)'}">${h.html ? h.tekst : esc(h.tekst)}</div>`).join('')}</div>`;
+
+  const middag = husk.find(h => h.kilde === 'middag');
+  if (middag) html += `<div class="m-blokk m-middag">🍽️ ${esc(middag.tekst)}</div>`;
+
+  html += `<div class="m-bunn">
+      <button type="button" data-m="lekser">Lekser</button>
+      <button type="button" data-m="stjerner">Stjerner</button>
+      <button type="button" data-m="oppsett">Oppsett</button>
+      <button type="button" data-m="tema">Lys eller mørk</button>
+    </div>`;
+
+  const scroll = boks.scrollTop;
+  boks.innerHTML = html;
+  boks.scrollTop = scroll;
+
+  // Menyen nederst
+  meny?.querySelectorAll('[data-meny]').forEach(b => {
+    const v = b.dataset.meny;
+    b.classList.toggle('aktiv', (v === 'idag' && dagOffset === 0) || (v === 'imorgen' && dagOffset === 1));
+  });
+
+  boks.querySelectorAll('[data-ha]').forEach(el => el.addEventListener('click', () => window.haTrykk?.(el.dataset.ha)));
+  boks.querySelectorAll('[data-m]').forEach(el => el.addEventListener('click', () => {
+    const m = el.dataset.m;
+    if (m === 'sky') return window.skyVipp?.(el.dataset.id);
+    if (m === 'kvitter') return window.skyKvitter?.(el.dataset.id);
+    if (m === 'rundkjoring') { vipp('familie', 'rundkjoring', d.noekkel); return tegnAlt(); }
+    if (m === 'fordeling') { byttFordeling(d.noekkel, isoDag(d.dato)); return tegnAlt(); }
+    if (m === 'uka') return aapneUka();
+    if (m === 'lekser') return aapneLekser();
+    if (m === 'stjerner') return aapneStjerner();
+    if (m === 'oppsett') { location.hash = 'oppsett'; return; }
+    if (m === 'tema') return document.getElementById('knappTema')?.click();
+  }));
+  boks.querySelectorAll('[data-m-barn]').forEach(el => el.addEventListener('click', () => {
+    if (el.hasAttribute('data-ingen-mer')) return;
+    const id = el.dataset.mBarn;
+    mobilApne.has(id) ? mobilApne.delete(id) : mobilApne.add(id);
+    tegnMobil(d);
+  }));
+}
+
+/* Menyen og sveipet settes opp én gang */
+(function () {
+  const meny = document.getElementById('mobilmeny');
+  meny?.querySelectorAll('[data-meny]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.meny;
+    if (v === 'idag') { visning = 'dag'; dagOffset = 0; tegnAlt(); document.getElementById('mobil').scrollTop = 0; }
+    if (v === 'imorgen') { visning = 'dag'; dagOffset = 1; tegnAlt(); document.getElementById('mobil').scrollTop = 0; }
+    if (v === 'uken') aapneUka();
+    if (v === 'legginn') location.hash = 'legginn';
+  }));
+  const boks = document.getElementById('mobil');
+  let x0 = null, y0 = null;
+  boks?.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  boks?.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
+    const ny = dx < 0 ? 1 : 0;
+    if (ny === dagOffset) return;
+    visning = 'dag'; dagOffset = ny; tegnAlt(); boks.scrollTop = 0;
+  }, { passive: true });
+  mobilMedia.addEventListener?.('change', () => tegnAlt());
+})();
+
 function tegnAlt() {
   const rutenett = document.getElementById('rutenett');
   const ukeboks = document.getElementById('uke');
@@ -5031,6 +5342,7 @@ function tegnAlt() {
   tegnHusk(sisteData.husk);
   tegnVaertopp();
   tegnDatavarsel();
+  tegnMobil(sisteData);
 }
 
 /* Én beskjed om datakilden, nederst. Feil går foran foreldet.
