@@ -1,16 +1,6 @@
 {
-  "generert": "2026-12-09T04:50:12.535Z",
+  "generert": "2026-12-09T05:00:11.601Z",
   "dager": {
-    "2026-12-12": [
-      {
-        "barn": "familie",
-        "tittel": "Jul i vinterland/Øvresetertjern",
-        "kilde": "kalender",
-        "start": "14:00",
-        "slutt": "17:00",
-        "type": "spesiell"
-      }
-    ],
     "2026-12-17": [
       {
         "barn": "ellie",
@@ -154,14 +144,6 @@
         "start": "19:30",
         "slutt": "23:30",
         "type": "spesiell"
-      }
-    ],
-    "2026-12-20": [
-      {
-        "barn": "familie",
-        "tittel": "Frode & Gro",
-        "kilde": "kalender",
-        "heldags": true
       }
     ],
     "2026-12-19": [
@@ -600,243 +582,22 @@
         "heldags": true
       }
     ],
-    "2027-01-06": [
+    "2026-12-12": [
       {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
+        "barn": "familie",
+        "tittel": "Jul i vinterland/Øvresetertjern",
         "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2026-12-28": [
-      {
-        "barn": "sebastian",
-        "tittel": "Reduserte åpningstider i jula!",
-        "kilde": "mykid",
-        "heldags": true
-      },
-      {
-        "barn": "ellie",
-        "tittel": "🎄 Dagens luke 🎄",
-        "kilde": "mykid",
-        "heldags": true
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Reduserte åpningstider i jula!",
-        "kilde": "mykid",
-        "heldags": true
-      },
-      {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-04": [
-      {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-13": [
-      {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2026-12-16": [
-      {
-        "barn": "ellie",
-        "tittel": "🎄 Dagens luke 🎄",
-        "kilde": "mykid",
-        "heldags": true
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Frokost+matpakkelaging+pakking av sin egen tursekk",
-        "kilde": "mykid",
-        "start": "07:30",
-        "slutt": "08:15",
-        "type": "mat"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Frokost",
-        "kilde": "mykid",
-        "start": "07:30",
-        "slutt": "08:15",
-        "type": "mat"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Lek i små grupper før morgensamling",
-        "kilde": "mykid",
-        "start": "08:15",
-        "slutt": "08:45",
-        "type": "rutine"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Vi gjør oss klare for dagen!",
-        "kilde": "mykid",
-        "start": "08:15",
-        "slutt": "09:30",
-        "type": "rutine"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Adventssamling - Dorunde - Påkledning",
-        "kilde": "mykid",
-        "start": "08:45",
-        "slutt": "09:30",
-        "type": "rutine"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Lek på tvers av avdelinger - Fellessamling",
-        "kilde": "mykid",
-        "start": "09:30",
-        "slutt": "14:00",
-        "type": "rutine"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "16. Desember: Julens lukter",
-        "kilde": "mykid",
-        "start": "09:30",
-        "slutt": "11:00",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Varmlunsj",
-        "kilde": "mykid",
-        "start": "11:00",
-        "slutt": "12:00",
-        "type": "mat"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Varmlunsj",
-        "kilde": "mykid",
-        "start": "11:00",
-        "slutt": "12:00",
-        "type": "mat"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Fellessamling Storbarn - Glittertind ansvarlig",
-        "kilde": "mykid",
-        "start": "12:00",
-        "slutt": "12:20",
-        "type": "spesiell"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Hvilestund",
-        "kilde": "mykid",
-        "start": "12:00",
-        "slutt": "14:00",
-        "type": "rutine"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Måltid",
-        "kilde": "mykid",
         "start": "14:00",
-        "slutt": "14:45",
-        "type": "mat"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Ettermiddagsmat",
-        "kilde": "mykid",
-        "start": "14:00",
-        "slutt": "15:00",
-        "type": "mat"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Ettermiddag i barnehagen",
-        "kilde": "mykid",
-        "start": "14:45",
         "slutt": "17:00",
-        "type": "rutine"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Vi leker!",
-        "kilde": "mykid",
-        "start": "15:00",
-        "slutt": "17:00",
-        "type": "rutine"
-      },
-      {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
         "type": "spesiell"
       }
     ],
-    "2026-12-30": [
+    "2026-12-20": [
       {
-        "barn": "sebastian",
-        "tittel": "Reduserte åpningstider i jula!",
-        "kilde": "mykid",
-        "heldags": true
-      },
-      {
-        "barn": "ellie",
-        "tittel": "🎄 Dagens luke 🎄",
-        "kilde": "mykid",
-        "heldags": true
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Reduserte åpningstider i jula!",
-        "kilde": "mykid",
-        "heldags": true
-      },
-      {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
+        "barn": "familie",
+        "tittel": "Frode & Gro",
         "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-11": [
-      {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
+        "heldags": true
       }
     ],
     "2026-12-14": [
@@ -967,6 +728,108 @@
         "slutt": "19:00",
         "type": "spesiell"
       },
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2026-12-28": [
+      {
+        "barn": "sebastian",
+        "tittel": "Reduserte åpningstider i jula!",
+        "kilde": "mykid",
+        "heldags": true
+      },
+      {
+        "barn": "ellie",
+        "tittel": "🎄 Dagens luke 🎄",
+        "kilde": "mykid",
+        "heldags": true
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Reduserte åpningstider i jula!",
+        "kilde": "mykid",
+        "heldags": true
+      },
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-04": [
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-18": [
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2026-12-30": [
+      {
+        "barn": "sebastian",
+        "tittel": "Reduserte åpningstider i jula!",
+        "kilde": "mykid",
+        "heldags": true
+      },
+      {
+        "barn": "ellie",
+        "tittel": "🎄 Dagens luke 🎄",
+        "kilde": "mykid",
+        "heldags": true
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Reduserte åpningstider i jula!",
+        "kilde": "mykid",
+        "heldags": true
+      },
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-13": [
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-06": [
       {
         "barn": "sofia",
         "tittel": "Velkommen til TRY FRI/Alpint",
@@ -1136,6 +999,154 @@
         "type": "rutine"
       }
     ],
+    "2027-01-11": [
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2026-12-16": [
+      {
+        "barn": "ellie",
+        "tittel": "🎄 Dagens luke 🎄",
+        "kilde": "mykid",
+        "heldags": true
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Frokost+matpakkelaging+pakking av sin egen tursekk",
+        "kilde": "mykid",
+        "start": "07:30",
+        "slutt": "08:15",
+        "type": "mat"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Frokost",
+        "kilde": "mykid",
+        "start": "07:30",
+        "slutt": "08:15",
+        "type": "mat"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Lek i små grupper før morgensamling",
+        "kilde": "mykid",
+        "start": "08:15",
+        "slutt": "08:45",
+        "type": "rutine"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Vi gjør oss klare for dagen!",
+        "kilde": "mykid",
+        "start": "08:15",
+        "slutt": "09:30",
+        "type": "rutine"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Adventssamling - Dorunde - Påkledning",
+        "kilde": "mykid",
+        "start": "08:45",
+        "slutt": "09:30",
+        "type": "rutine"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Lek på tvers av avdelinger - Fellessamling",
+        "kilde": "mykid",
+        "start": "09:30",
+        "slutt": "14:00",
+        "type": "rutine"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "16. Desember: Julens lukter",
+        "kilde": "mykid",
+        "start": "09:30",
+        "slutt": "11:00",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Varmlunsj",
+        "kilde": "mykid",
+        "start": "11:00",
+        "slutt": "12:00",
+        "type": "mat"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Varmlunsj",
+        "kilde": "mykid",
+        "start": "11:00",
+        "slutt": "12:00",
+        "type": "mat"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Fellessamling Storbarn - Glittertind ansvarlig",
+        "kilde": "mykid",
+        "start": "12:00",
+        "slutt": "12:20",
+        "type": "spesiell"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Hvilestund",
+        "kilde": "mykid",
+        "start": "12:00",
+        "slutt": "14:00",
+        "type": "rutine"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Måltid",
+        "kilde": "mykid",
+        "start": "14:00",
+        "slutt": "14:45",
+        "type": "mat"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Ettermiddagsmat",
+        "kilde": "mykid",
+        "start": "14:00",
+        "slutt": "15:00",
+        "type": "mat"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Ettermiddag i barnehagen",
+        "kilde": "mykid",
+        "start": "14:45",
+        "slutt": "17:00",
+        "type": "rutine"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Vi leker!",
+        "kilde": "mykid",
+        "start": "15:00",
+        "slutt": "17:00",
+        "type": "rutine"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "Velkommen til TRY FRI/Alpint",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
     "2026-12-15": [
       {
         "barn": "ellie",
@@ -1263,17 +1274,6 @@
         "start": "15:00",
         "slutt": "17:00",
         "type": "rutine"
-      }
-    ],
-    "2027-01-18": [
-      {
-        "barn": "sofia",
-        "tittel": "Velkommen til TRY FRI/Alpint",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
       }
     ],
     "2026-12-10": [
