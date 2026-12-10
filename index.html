@@ -1850,6 +1850,10 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 .m-varsel small { display: block; font-weight: 400; font-size: 13px; opacity: 0.8; margin-top: 2px; }
 div.m-varsel { cursor: default; }
 
+.m-foreldre {
+  font-size: 15px; font-weight: 600; padding: 12px 14px; margin-bottom: 8px; border-radius: 12px;
+  background: color-mix(in srgb, #9C8CE0 16%, var(--panel)); border: 1px solid color-mix(in srgb, #9C8CE0 35%, transparent);
+}
 .m-henting {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
   text-align: left; font: inherit; color: var(--tekst); background: var(--panel);
@@ -3249,6 +3253,9 @@ function tegnFarevarsel() {
    Supabase, samme vei som stjernene. Gir ingen stjerner. */
 const forelder = id => CONFIG.foreldre.find(f => f.id === id);
 
+/* Ord i barnas kalendere som betyr at foreldrene skal være med */
+const FORELDREAVTALE = /med foreldre|for foreldre|foreldre(?:kaffe|møte|kveld|samtale|samling|frokost|dag|treff)|utviklingssamtale|dugnad/i;
+
 /* Hvem en voksenavtale gjelder: kalenderen den kom fra, eller et
    navn i tittelen (Ida, Jørgen, Mamma, Pappa). null uten navn. */
 function avtaleEier(p) {
@@ -3479,12 +3486,27 @@ function byggDag(offset = dagOffset) {
   const voksenAvtaler = poster.filter(p => p.barn === 'familie' && p.start && p.slutt)
     .filter(p => { const eier = avtaleEier(p); return !eier || (henter && eier === henter.id); });
 
+  /* Avtaler i barnas kalendere der foreldrene skal være med («Lucia i
+     barnehagen med foreldre», foreldremøte, utviklingssamtale, dugnad).
+     Samles per tittel og tid, så Sebastian og Ellie blir én lapp. */
+  const foreldreAvtaler = [];
+  poster.filter(p => p.barn !== 'familie' && p.start && p.slutt && FORELDREAVTALE.test(p.tittel || ''))
+    .forEach(p => {
+      const k = `${p.tittel}|${p.start}|${p.slutt}`;
+      let a = foreldreAvtaler.find(x => x.k === k);
+      if (!a) foreldreAvtaler.push(a = { k, tittel: p.tittel, start: p.start, slutt: p.slutt, barn: [] });
+      if (!a.barn.includes(p.barn)) a.barn.push(p.barn);
+    });
+
   (CONFIG.henting || []).forEach(h => {
     const barn = h.barn.filter(id =>
       rammerFor(id, dato).length && !heldags.some(x => x.barn === id && x.stengt));
     if (!barn.length) return;
 
-    const krasj = voksenAvtaler.filter(a => overlapper(a, h));
+    // En foreldreavtale krasjer med hentingen av de andre barna, ikke med sin egen
+    const krasj = [...voksenAvtaler,
+      ...foreldreAvtaler.filter(a => barn.some(id => !a.barn.includes(id)))]
+      .filter(a => overlapper(a, h));
     const rundkj = rundkjoringSendt && barn.includes(CONFIG.rundkjoring?.barn);
     barn.forEach(id => hentinger.push({
       barn: id, start: h.start, slutt: h.slutt, kollisjon: krasj.length > 0,
@@ -3502,11 +3524,22 @@ function byggDag(offset = dagOffset) {
   // Det som står først i huskelinjen, i denne rekkefølgen
   const foran = [];
 
+  // Avtaler der dere foreldre skal være med, først av alt
+  foreldreAvtaler.forEach(a => foran.push({
+    barn: a.barn.length === 1 ? a.barn[0] : 'familie', kilde: 'foreldre',
+    tekst: `Dere skal være med: ${a.tittel} ${a.start}–${a.slutt}`
+      + ` (${a.barn.map(id => finnBarn(id)?.navn || id).join(' og ')})`
+  }));
+
   // Kort med vilje: strekene i kolonnene viser allerede hvem det gjelder
   kollisjoner.forEach(k => foran.push({
     barn: 'familie', kilde: 'kollisjon',
-    tekst: `${henter ? henter.navn + ' henter, men' : 'Hvem henter?'} «${k.avtale.tittel}» `
-      + `krasjer med ${[...new Set(k.tider)].join(' og ')}`
+    // En foreldreavtale: foreslå å hente de andre først, før avtalen begynner
+    tekst: foreldreAvtaler.includes(k.avtale)
+      ? `Hent ${[...new Set(k.hvem)].join(' og ')} før ${k.avtale.start}? «${k.avtale.tittel}» `
+        + `krasjer med henting ${[...new Set(k.tider)].join(' og ')}`
+      : `${henter ? henter.navn + ' henter, men' : 'Hvem henter?'} «${k.avtale.tittel}» `
+        + `krasjer med ${[...new Set(k.tider)].join(' og ')}`
   }));
 
   // Frister, påfyll og huskepunkter fra Legg inn, rett etter krasjene
@@ -5177,6 +5210,11 @@ function tegnMobil(d) {
       : `<div class="m-varsel">${h.html ? h.tekst : esc(h.tekst)}</div>`).join('')}</div>`;
   }
 
+  /* Avtaler der foreldrene skal være med */
+  const foreldre = husk.filter(h => h.kilde === 'foreldre');
+  if (foreldre.length) html += `<div class="m-blokk">${foreldre.map(h =>
+    `<div class="m-foreldre">👪 ${esc(h.tekst)}</div>`).join('')}</div>`;
+
   /* Levering og henting */
   if (harHverdag(d.dato) && d.hentinger?.length) {
     const leverer = fordelingFor(d.noekkel, isoDag(d.dato));
@@ -5247,7 +5285,7 @@ function tegnMobil(d) {
   }
   husk.filter(h => h.handling === 'sky' || h.handling === 'kvitter').forEach(h => gjore.push(
     `<button type="button" class="m-sjekk${h.gjort ? ' gjort' : ''}" data-m="${h.handling}" data-id="${esc(h.id)}" style="--f:${finnBarn(h.barn)?.farge || 'var(--tekst-dus)'}"><i></i><span>${h.html ? h.tekst : esc(h.tekst)}</span></button>`));
-  const info = husk.filter(h => !['kollisjon', 'middag', 'senere', 'husarbeid'].includes(h.kilde)
+  const info = husk.filter(h => !['kollisjon', 'middag', 'senere', 'husarbeid', 'foreldre'].includes(h.kilde)
     && !['sky', 'kvitter', 'fordeling', 'rundkjoring'].includes(h.handling));
   if (gjore.length) html += `<div class="m-blokk"><h3>Å gjøre</h3>${gjore.join('')}</div>`;
   if (info.length) html += `<div class="m-blokk"><h3>Husk</h3>${info.map(h => h.handling === 'uka'
