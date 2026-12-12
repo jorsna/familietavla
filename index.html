@@ -220,6 +220,14 @@ const CONFIG = {
      Legg inn → Oppsett. husarbeidStart er dagen planen begynte, da
      var alt gjort. */
   husarbeidStart: '2026-12-06',
+
+  /* Felles familiemål: alle barnas oppsparte stjerner teller sammen.
+     Delmålet er en liten feiring halvveis; ingen stjerner trekkes da.
+     Kan endres under Legg inn → Oppsett. */
+  familiemaal: { navn: 'Leos lekeland', ikon: '🎢', stjerner: 350, delmaal: 175, delmaalTekst: 'Barna velger fredagsmiddag' },
+  /* Oppsparte stjerner telles fra denne datoen. trekk er det som var
+     løst inn før, så det ikke trekkes fra de nye. Settes i Oppsett. */
+  stjerneStart: null,
   husarbeid: [
     { id: 'rydderunde', navn: 'Rydderunde', ikon: '🧺', hvem: 'alle',    dager: 1,   poeng: 0 },
     { id: 'maskin',     navn: 'En maskin',  ikon: '🫧', hvem: 'bytter',  dager: 1,   poeng: 1 },
@@ -1282,6 +1290,26 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
   text-transform: uppercase; letter-spacing: 0.03em;
   line-height: 1; color: var(--f);
 }
+.fm { --fm: #9C8CE0; border-radius: 12px; padding: 8px 12px; background: color-mix(in srgb, var(--fm) 12%, var(--panel)); }
+.fm-topp { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; }
+.fm-topp b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fm-bar { position: relative; height: 10px; border-radius: 5px; margin: 6px 0 4px;
+  background: color-mix(in srgb, var(--fm) 22%, transparent); overflow: hidden; }
+.fm-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--fm); transition: width .6s ease; }
+.fm-bar em { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--panel); opacity: .9; }
+.fm-tekst { font-size: 0.85em; color: var(--tekst-dus); }
+.fm.naadd { --fm: var(--mat); }
+.fm.naadd .fm-tekst { color: var(--tekst); font-weight: 600; }
+.fm-kol { margin: 4px 0 2px; font-size: 13px; padding: 4px 8px; border-radius: 8px; }
+.fm-kol .fm-topp span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fm-kol .fm-bar { height: 6px; margin: 3px 0 1px; }
+.fm-kol .fm-tekst { display: none; }
+.ss-fm { margin: 0 0 14px; font-size: 20px; padding: 12px 18px; }
+.ss-fm .fm-bar { height: 16px; border-radius: 8px; }
+.ss-fm.naadd { cursor: pointer; }
+.m-fm { font-size: 15px; }
+.fm-fri { margin-top: 28px; width: min(420px, 80%); font-size: 18px; text-align: left; }
+.fm-fri .fm-bar { height: 14px; border-radius: 7px; }
 .ss-bank {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
@@ -2118,7 +2146,8 @@ function brukOppsett() {
     Object.assign(STANDARD, JSON.parse(JSON.stringify({
       foreldre: CONFIG.foreldre, henting: CONFIG.henting, frist: CONFIG.rundkjoring?.frist,
       morgendagFra: CONFIG.morgendagFra, tomming: CONFIG.tomming, bursdager: CONFIG.bursdager,
-      premier: CONFIG.premier || [], husarbeid: CONFIG.husarbeid || []
+      premier: CONFIG.premier || [], husarbeid: CONFIG.husarbeid || [],
+      familiemaal: CONFIG.familiemaal || null, stjerneStart: CONFIG.stjerneStart || null
     })), { lagret: true });
   }
   const o = tavleOppsett || {};
@@ -2130,6 +2159,8 @@ function brukOppsett() {
   CONFIG.bursdager = o.bursdager || STANDARD.bursdager;
   CONFIG.premier = o.premier || STANDARD.premier;
   CONFIG.husarbeid = o.husarbeid || STANDARD.husarbeid;
+  CONFIG.familiemaal = o.familiemaal !== undefined ? o.familiemaal : STANDARD.familiemaal;
+  CONFIG.stjerneStart = o.stjerneStart || STANDARD.stjerneStart;
 }
 
 /* ── Poster i dagsvisningen ── */
@@ -2660,6 +2691,23 @@ function tegnOppsett(melding = '') {
       <div id="opHusarbeid">${(CONFIG.husarbeid || []).map(radHus).join('')}</div>
       <button type="button" class="op-legg" data-ny="husarbeid">Legg til oppgave</button>
 
+      <h3>Familiemål</h3>
+      <p class="li-hjelp">Alle barnas oppsparte stjerner teller sammen. Delmålet er en feiring halvveis, uten trekk.</p>
+      <div class="op-rad">
+        <input name="fmIkon" value="${esc(CONFIG.familiemaal?.ikon || '')}" placeholder="🎢" class="op-ikon">
+        <input name="fmNavn" value="${esc(CONFIG.familiemaal?.navn || '')}" placeholder="Leos lekeland">
+        <label class="op-smal"><input name="fmStjerner" type="number" min="0" value="${CONFIG.familiemaal?.stjerner || ''}"> ⭐</label>
+      </div>
+      <div class="op-rad">
+        <label class="op-smal">delmål<input name="fmDelmaal" type="number" min="0" value="${CONFIG.familiemaal?.delmaal || ''}"> ⭐</label>
+        <input name="fmDelmaalTekst" value="${esc(CONFIG.familiemaal?.delmaalTekst || '')}" placeholder="Barna velger fredagsmiddag">
+      </div>
+
+      <h3>Oppsparte stjerner</h3>
+      <p class="li-hjelp">Stjerner fra før denne datoen teller ikke lenger med. Ingenting slettes.</p>
+      <div class="op-rad"><span class="op-navn">Tell stjerner fra</span>
+        <input name="stjerneFra" type="date" value="${esc(CONFIG.stjerneStart?.dato || '')}"></div>
+
       <h3>Premier for stjerner</h3>
       <div id="opPremier">${(CONFIG.premier || []).map(radPremie).join('')}</div>
       <button type="button" class="op-legg" data-ny="premier">Legg til premie</button>
@@ -2694,6 +2742,19 @@ async function opLagre(e) {
     tomming: liste('tomming').filter(t => t.navn).map(t => ({ ...t, ukedag: Number(t.ukedag), hverUke: t.hverUke || 1, fra: t.fra || undefined })),
     bursdager: liste('bursdager').filter(b => b.navn && b.fodt),
     premier: liste('premier').filter(p => p.navn && p.stjerner > 0),
+    familiemaal: (() => {
+      const v = n => skjema.querySelector(`[name="${n}"]`)?.value || '';
+      const navn = v('fmNavn').trim();
+      return navn ? { navn, ikon: v('fmIkon'), stjerner: Number(v('fmStjerner')) || 0,
+        delmaal: Number(v('fmDelmaal')) || 0, delmaalTekst: v('fmDelmaalTekst') } : null;
+    })(),
+    stjerneStart: (() => {
+      const dato = skjema.querySelector('[name="stjerneFra"]')?.value || '';
+      if (!dato) return null;
+      // Samme dato som før: behold. Ny dato: ta et øyeblikksbilde av det som er løst inn.
+      if (CONFIG.stjerneStart?.dato === dato) return CONFIG.stjerneStart;
+      return { dato, trekk: Object.fromEntries(CONFIG.barn.map(b => [b.id, brukt[b.id] || 0])) };
+    })(),
     husarbeid: liste('husarbeid').filter(h => h.navn).map((h, i) => {
       const id = h.id || h.navn.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-').replace(/^-|-$/g, '') || 'oppgave-' + i;
       const ukedag = Number(h.ukedag);
@@ -3922,7 +3983,7 @@ function tegnRutenett(data) {
   if (!data.poster.length && !data.heldags.length) {
     const m = document.createElement('div');
     m.className = 'helg-melding';
-    m.innerHTML = '<strong>Fri</strong><span>Ingenting er planlagt</span>';
+    m.innerHTML = '<strong>Fri</strong><span>Ingenting er planlagt</span>' + familiemaalHtml('fm fm-fri');
     rutenett.appendChild(m);
     tegnTidsakse();
     return;
@@ -3947,7 +4008,7 @@ function tegnRutenett(data) {
           ${kolonneStjerner(barn, data.noekkel)}
         </div>
         ${kolonneLekser(barn, data)}
-        ${id === 'familie' ? kolonneNedtelling(data, heldags.length ? 1 : 2) : ''}
+        ${id === 'familie' ? familiemaalHtml('fm fm-kol') + kolonneNedtelling(data, heldags.length ? 1 : 1) : ''}
         ${id === 'sofia' && data.aksMangler
           ? `<div class="mangler">AKS-plan mangler for uke ${data.uke}</div>` : ''}
         ${heldags.length ? `<div class="heldags">${heldags.map(h => `<span class="${h.stengt ? 'stengt' : ''}${h.bursdag ? 'bursdag' : ''}">${esc(h.tittel)}</span>`).join('')}</div>` : ''}
@@ -4612,10 +4673,56 @@ function ukesoppgaveGjort(barnId, oppgaveId) {
 }
 
 /* Oppspart: alt opptjent minus alt innløst */
+/* Oppsparte stjerner. Med en startdato telles bare stjerner fra den
+   dagen, og bare det som er løst inn etter nullstillingen trekkes fra.
+   Ingenting slettes; historikken ligger der. */
 function bank(barnId) {
+  const st = CONFIG.stjerneStart;
   let sum = 0;
-  for (const dag of Object.values(stjerner)) sum += (dag[barnId] || []).length;
-  return sum - (brukt[barnId] || 0);
+  for (const [dato, dag] of Object.entries(stjerner)) {
+    if (!st?.dato || dato >= st.dato) sum += (dag[barnId] || []).length;
+  }
+  return Math.max(0, sum - Math.max(0, (brukt[barnId] || 0) - (st?.trekk?.[barnId] || 0)));
+}
+
+/* Familiemålet: summen av alle barnas oppsparte stjerner */
+function familieStjerner() {
+  return CONFIG.barn.reduce((s, b) => s + bank(b.id), 0);
+}
+
+function familiemaalHtml(klasse = 'fm') {
+  const m = CONFIG.familiemaal;
+  if (!m?.navn || !(m.stjerner > 0)) return '';
+  const har = familieStjerner();
+  const pst = Math.min(100, Math.round(har / m.stjerner * 100));
+  const delPst = m.delmaal > 0 ? Math.min(100, m.delmaal / m.stjerner * 100) : null;
+  const naadd = har >= m.stjerner;
+  const halv = !naadd && m.delmaal > 0 && har >= m.delmaal;
+  const tekst = naadd ? 'Klar! Dere har nådd målet'
+    : halv ? `Halvveis! ${esc(m.delmaalTekst || '')}`.trim()
+    : `${m.stjerner - har} igjen`;
+  return `<div class="${klasse}${naadd ? ' naadd' : ''}" data-familiemaal>
+      <div class="fm-topp"><span>${esc(m.ikon || '⭐')} ${esc(m.navn)}</span><b>${har} av ${m.stjerner} ⭐</b></div>
+      <div class="fm-bar"><i style="width:${pst}%"></i>${delPst ? `<em style="left:${delPst}%"></em>` : ''}</div>
+      <div class="fm-tekst">${tekst}</div>
+    </div>`;
+}
+
+/* Løs inn familiemålet: trekkes fra barna i forhold til hva hver har */
+function losInnFamiliemaal() {
+  const m = CONFIG.familiemaal;
+  const har = familieStjerner();
+  if (!m || har < m.stjerner) return;
+  if (!confirm(`Løse inn ${m.stjerner} stjerner til ${m.navn}?`)) return;
+  let igjen = m.stjerner;
+  const barn = CONFIG.barn.map(b => ({ id: b.id, har: bank(b.id) })).filter(b => b.har > 0)
+    .sort((a, b) => b.har - a.har);
+  barn.forEach((b, i) => {
+    const andel = i === barn.length - 1 ? igjen : Math.min(b.har, Math.round(m.stjerner * b.har / har));
+    const antall = Math.min(b.har, andel, igjen);
+    if (antall > 0) { lagreBruk(b.id, antall, m.navn); igjen -= antall; }
+  });
+  tegnStjerneside(); tegnAlt();
 }
 
 /* Å vise "rydde tallerken" klokka åtte om morgenen inviterer til juks */
@@ -4684,6 +4791,9 @@ function tegnStjerneside() {
     document.getElementById('ssTilbake')?.addEventListener('click', tilbakeFraStjerner);
     return;
   }
+
+  // Familiemålet over rutenettet. Langt trykk løser inn når målet er nådd.
+  html += familiemaalHtml('fm ss-fm');
 
   // Rutenettet
   html += `<div class="ss-rutenett" style="--oppgaver:${kolonner.length}">`;
@@ -4800,6 +4910,12 @@ function tegnStjerneside() {
       if (ble) konfetti(kort);
       tegnStjerneside();
     });
+  });
+
+  side.querySelectorAll('[data-familiemaal].naadd').forEach(el => {
+    let t = null;
+    el.addEventListener('pointerdown', () => { t = setTimeout(() => { t = null; losInnFamiliemaal(); }, 650); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(h => el.addEventListener(h, () => { if (t) { clearTimeout(t); t = null; } }));
   });
 
   // Langt trykk på tallet løser inn stjerner. Voksne finner det, barn ikke.
@@ -5271,6 +5387,8 @@ function tegnMobil(d) {
       </div>`;
   }).join('');
   html += `<div class="m-blokk">${rader}</div>`;
+  const fm = familiemaalHtml('fm m-fm');
+  if (fm) html += `<div class="m-blokk">${fm}</div>`;
 
   /* Å gjøre: husarbeid, frister, påfyll og påminnelser, til å krysse av */
   const gjore = [];
