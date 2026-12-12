@@ -2538,7 +2538,11 @@ function slaaSammen(navn, gml, ny) {
   const grense = (() => { const d = new Date(); d.setDate(d.getDate() - 7); return datoNoekkel(d); })();
   const nyeDatoer = [...(ny.hendelser || []), ...(ny.husk || [])].map(x => x.dato).filter(Boolean).sort();
   const fra = nyeDatoer[0], til = nyeDatoer[nyeDatoer.length - 1];
-  const gammel = x => x.dato >= grense && !(fra && x.dato >= fra && x.dato <= til);
+  /* Den nye filen erstatter det gamle i samme periode, men bare for de
+     barna den gjelder. Sofias ukeplan rører ikke Sebastians skiskole. */
+  const barnINy = new Set([...(ny.hendelser || []), ...(ny.husk || [])].map(x => x.barn || 'familie'));
+  const gammel = x => x.dato >= grense
+    && !(fra && x.dato >= fra && x.dato <= til && barnINy.has(x.barn || 'familie'));
   return {
     ...gml, ...ny,
     hendelser: [...(gml.hendelser || []).filter(gammel), ...(ny.hendelser || [])],
