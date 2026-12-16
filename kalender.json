@@ -1,6 +1,14 @@
 {
-  "generert": "2026-12-16T11:00:14.762Z",
+  "generert": "2026-12-16T11:10:11.977Z",
   "dager": {
+    "2026-12-20": [
+      {
+        "barn": "familie",
+        "tittel": "Frode & Gro",
+        "kilde": "kalender",
+        "heldags": true
+      }
+    ],
     "2026-12-18": [
       {
         "barn": "familie",
@@ -141,6 +149,14 @@
         "type": "rutine"
       }
     ],
+    "2026-12-19": [
+      {
+        "barn": "familie",
+        "tittel": "Lillejulaften hos Mamma",
+        "kilde": "kalender",
+        "heldags": true
+      }
+    ],
     "2027-01-20": [
       {
         "barn": "sebastian",
@@ -166,6 +182,60 @@
         "start": "17:25",
         "slutt": "19:00",
         "type": "spesiell"
+      }
+    ],
+    "2026-12-24": [
+      {
+        "barn": "familie",
+        "tittel": "Jørgen ledermøte",
+        "kilde": "kalender",
+        "start": "08:30",
+        "slutt": "10:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-07": [
+      {
+        "barn": "familie",
+        "tittel": "Jørgen ledermøte",
+        "kilde": "kalender",
+        "start": "08:30",
+        "slutt": "10:00",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Slalomkurs med 2022-barna",
+        "kilde": "mykid",
+        "start": "12:00",
+        "slutt": "13:30",
+        "type": "okt"
+      }
+    ],
+    "2027-01-21": [
+      {
+        "barn": "familie",
+        "tittel": "Jørgen ledermøte",
+        "kilde": "kalender",
+        "start": "08:30",
+        "slutt": "10:00",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Dagens aktivitet",
+        "kilde": "mykid",
+        "start": "09:30",
+        "slutt": "13:30",
+        "type": "okt"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Slalomkurs med 2022-barna",
+        "kilde": "mykid",
+        "start": "12:00",
+        "slutt": "13:30",
+        "type": "okt"
       }
     ],
     "2026-12-17": [
@@ -319,68 +389,6 @@
         "start": "19:30",
         "slutt": "23:30",
         "type": "spesiell"
-      }
-    ],
-    "2026-12-19": [
-      {
-        "barn": "familie",
-        "tittel": "Lillejulaften hos Mamma",
-        "kilde": "kalender",
-        "heldags": true
-      }
-    ],
-    "2026-12-24": [
-      {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
-        "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-07": [
-      {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
-        "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Slalomkurs med 2022-barna",
-        "kilde": "mykid",
-        "start": "12:00",
-        "slutt": "13:30",
-        "type": "okt"
-      }
-    ],
-    "2027-01-21": [
-      {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
-        "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Dagens aktivitet",
-        "kilde": "mykid",
-        "start": "09:30",
-        "slutt": "13:30",
-        "type": "okt"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Slalomkurs med 2022-barna",
-        "kilde": "mykid",
-        "start": "12:00",
-        "slutt": "13:30",
-        "type": "okt"
       }
     ],
     "2027-01-10": [
@@ -543,15 +551,7 @@
         "type": "rutine"
       }
     ],
-    "2026-12-20": [
-      {
-        "barn": "familie",
-        "tittel": "Frode & Gro",
-        "kilde": "kalender",
-        "heldags": true
-      }
-    ],
-    "2027-01-25": [
+    "2027-01-18": [
       {
         "barn": "sebastian",
         "tittel": "Langrennskurs for 2022-barna",
@@ -570,18 +570,7 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-04": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-11": [
+    "2027-01-25": [
       {
         "barn": "sebastian",
         "tittel": "Langrennskurs for 2022-barna",
@@ -611,7 +600,18 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-18": [
+    "2027-01-04": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-11": [
       {
         "barn": "sebastian",
         "tittel": "Langrennskurs for 2022-barna",
