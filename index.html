@@ -3473,7 +3473,15 @@ function byggDag(offset = dagOffset) {
   const dagens  = [...fraFil.filter(p => !p.heldags && p.type !== 'husk' && !gjentattRutine(p)
     && !(p.kilde === 'mykid' && friDag(p.barn, dato))
     && !(erDobbelBursdag(p.tittel, dato) && tilDesimal(p.start || '00:00') < CONFIG.dagStart)), ...manuelle];
-  const tilHusk = p => p.heldags && (CONFIG.heldagsHusk || []).find(r => r.ord.test(p.tittel || ''));
+  /* Heldagsmerker som hører hjemme i huskelisten: «Termosfredag» fra
+     barnehagen, og heldagsavtaler i familiekalenderen med en av
+     foreldrenes navn i tittelen («Jørgen står i Voksenlia»). */
+  const tilHusk = p => {
+    if (!p.heldags) return null;
+    if (p.barn === 'familie' && p.kilde === 'kalender' && avtaleEier({ tittel: p.tittel }))
+      return { tekst: p.tittel, familie: true };
+    return (CONFIG.heldagsHusk || []).find(r => r.ord.test(p.tittel || '')) || null;
+  };
   const heldags = [...manuelleAlle.filter(h => h.heldags),
     ...fraFil.filter(p => p.heldags && !tilHusk(p) && !erDobbelBursdag(p.tittel, dato))];
   bursdagerPaa(dato).forEach(b =>
@@ -3488,7 +3496,7 @@ function byggDag(offset = dagOffset) {
   }
   const husk    = [
     ...fraFil.filter(p => p.type === 'husk').map(p => ({ barn: p.barn, tekst: p.tittel })),
-    ...fraFil.filter(p => tilHusk(p) && rammerFor(p.barn, dato).length)
+    ...fraFil.filter(p => tilHusk(p) && (tilHusk(p).familie || rammerFor(p.barn, dato).length))
       .map(p => ({ barn: p.barn, tekst: tilHusk(p).tekst })),
     ...(manueltFil?.husk || []).filter(h => h.dato === noekkel),
     ...(paaminnelserFil?.dager?.[noekkel]?.paaminnelser || [])
