@@ -1,37 +1,48 @@
 {
-  "generert": "2026-12-18T21:40:14.862Z",
+  "generert": "2026-12-18T21:50:13.841Z",
   "dager": {
-    "2027-01-20": [
-      {
-        "barn": "sebastian",
-        "tittel": "Sebastian navnedag",
-        "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "09:30",
-        "type": "spesiell"
-      },
+    "2026-12-24": [
       {
         "barn": "familie",
-        "tittel": "Kiropraktor Ida",
+        "tittel": "Jørgen ledermøte",
         "kilde": "kalender",
-        "start": "09:30",
-        "slutt": "10:30",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
+        "start": "08:30",
+        "slutt": "10:00",
         "type": "spesiell"
       }
     ],
-    "2026-12-19": [
+    "2027-01-07": [
       {
         "barn": "familie",
-        "tittel": "Lillejulaften hos Mamma",
+        "tittel": "Jørgen ledermøte",
+        "kilde": "kalender",
+        "start": "08:30",
+        "slutt": "10:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-21": [
+      {
+        "barn": "familie",
+        "tittel": "Jørgen ledermøte",
+        "kilde": "kalender",
+        "start": "08:30",
+        "slutt": "10:00",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Dagens aktivitet",
+        "kilde": "mykid",
+        "start": "09:30",
+        "slutt": "13:30",
+        "type": "okt"
+      }
+    ],
+    "2026-12-20": [
+      {
+        "barn": "familie",
+        "tittel": "Frode & Gro",
         "kilde": "kalender",
         "heldags": true
       }
@@ -176,50 +187,39 @@
         "type": "rutine"
       }
     ],
-    "2026-12-20": [
+    "2027-01-20": [
       {
-        "barn": "familie",
-        "tittel": "Frode & Gro",
-        "kilde": "kalender",
-        "heldags": true
-      }
-    ],
-    "2026-12-24": [
-      {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
+        "barn": "sebastian",
+        "tittel": "Sebastian navnedag",
         "kilde": "kalender",
         "start": "08:30",
-        "slutt": "10:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-07": [
-      {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
-        "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-21": [
-      {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
-        "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
+        "slutt": "09:30",
         "type": "spesiell"
       },
       {
-        "barn": "sebastian",
-        "tittel": "Dagens aktivitet",
-        "kilde": "mykid",
+        "barn": "familie",
+        "tittel": "Kiropraktor Ida",
+        "kilde": "kalender",
         "start": "09:30",
-        "slutt": "13:30",
-        "type": "okt"
+        "slutt": "10:30",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2026-12-19": [
+      {
+        "barn": "familie",
+        "tittel": "Lillejulaften hos Mamma",
+        "kilde": "kalender",
+        "heldags": true
       }
     ],
     "2027-01-10": [
@@ -228,6 +228,46 @@
         "tittel": "Sebastian Bursdag!",
         "kilde": "kalender",
         "heldags": true
+      }
+    ],
+    "2026-12-23": [
+      {
+        "barn": "familie",
+        "tittel": "Hafjell",
+        "kilde": "kalender",
+        "heldags": true
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Frokost+matpakkelaging+pakking av sin egen tursekk",
+        "kilde": "mykid",
+        "start": "07:30",
+        "slutt": "08:15",
+        "type": "mat"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Lek i små grupper før morgensamling",
+        "kilde": "mykid",
+        "start": "08:15",
+        "slutt": "08:45",
+        "type": "rutine"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Adventssamling - Dorunde - Påkledning",
+        "kilde": "mykid",
+        "start": "08:45",
+        "slutt": "09:30",
+        "type": "rutine"
+      },
+      {
+        "barn": "sebastian",
+        "tittel": "Lek på tvers av avdelinger - Fellessamling",
+        "kilde": "mykid",
+        "start": "09:30",
+        "slutt": "14:00",
+        "type": "rutine"
       }
     ],
     "2026-12-21": [
@@ -342,46 +382,6 @@
         "type": "rutine"
       }
     ],
-    "2026-12-23": [
-      {
-        "barn": "familie",
-        "tittel": "Hafjell",
-        "kilde": "kalender",
-        "heldags": true
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Frokost+matpakkelaging+pakking av sin egen tursekk",
-        "kilde": "mykid",
-        "start": "07:30",
-        "slutt": "08:15",
-        "type": "mat"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Lek i små grupper før morgensamling",
-        "kilde": "mykid",
-        "start": "08:15",
-        "slutt": "08:45",
-        "type": "rutine"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Adventssamling - Dorunde - Påkledning",
-        "kilde": "mykid",
-        "start": "08:45",
-        "slutt": "09:30",
-        "type": "rutine"
-      },
-      {
-        "barn": "sebastian",
-        "tittel": "Lek på tvers av avdelinger - Fellessamling",
-        "kilde": "mykid",
-        "start": "09:30",
-        "slutt": "14:00",
-        "type": "rutine"
-      }
-    ],
     "2027-01-11": [
       {
         "barn": "sebastian",
@@ -401,39 +401,6 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-27": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-04": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-06": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
     "2027-01-19": [
       {
         "barn": "sofia",
@@ -445,7 +412,7 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-13": [
+    "2027-01-27": [
       {
         "barn": "sofia",
         "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
@@ -456,7 +423,7 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-26": [
+    "2027-01-12": [
       {
         "barn": "sofia",
         "tittel": "TRY Skilek 2019",
@@ -478,15 +445,7 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-25": [
-      {
-        "barn": "sebastian",
-        "tittel": "Langrennskurs for 2022-barna",
-        "kilde": "mykid",
-        "start": "11:00",
-        "slutt": "12:15",
-        "type": "okt"
-      },
+    "2027-01-04": [
       {
         "barn": "sofia",
         "tittel": "TRY FRI/Alpint 2019, mandagstrening",
@@ -497,7 +456,7 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-12": [
+    "2027-01-26": [
       {
         "barn": "sofia",
         "tittel": "TRY Skilek 2019",
@@ -520,6 +479,47 @@
       {
         "barn": "sofia",
         "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-25": [
+      {
+        "barn": "sebastian",
+        "tittel": "Langrennskurs for 2022-barna",
+        "kilde": "mykid",
+        "start": "11:00",
+        "slutt": "12:15",
+        "type": "okt"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-13": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-06": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
         "kilde": "kalender",
         "sted": "Skimore Oslo",
         "start": "17:25",
