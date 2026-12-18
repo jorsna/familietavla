@@ -273,12 +273,21 @@ const CONFIG = {
 
   /* Klesråd per sted, ut fra kaldeste følte temperatur i timene
      barna er ute (vaerFra–vaerTil). Første linje som passer brukes. */
+  /* Klesråd vises bare når det er noe å passe på: nedbør eller
+     ekstra kaldt (under -8 følt). Vanlig vinterdress-vær står ikke. */
+  klesraadBareAvvik: true,
   klesraad: [
     { under: -8, tekst: 'ull innerst, vinterdress, tykke votter og hals' },
     { under: 0,  tekst: 'vinterdress, lue og votter' },
     { under: 6,  tekst: 'fôret dress eller boblejakke, lue og votter' },
     { under: 12, tekst: 'fleece og lett jakke' },
     { under: 99, tekst: 'lett påkledning' }
+  ],
+
+  /* Heldagsmerker fra barnehagen som betyr noe skal med i sekken.
+     De flyttes fra barnets kolonne til huskelisten. */
+  heldagsHusk: [
+    { ord: /termos/i, tekst: 'Termosfredag: termos i sekken' }
   ],
 
   /* Nedtelling i familiekolonnen. Heldagsavtaler fra kalenderen
@@ -3384,6 +3393,7 @@ function klesraad(noekkel, dato) {
     const vaatt = v.mm >= 0.5
       ? (sno ? 'vinterstøvler' : (v.maks <= 2 ? 'vanntett ytterst og ekstra votter' : 'regntøy og støvler'))
       : '';
+    if (CONFIG.klesraadBareAvvik && !vaatt && v.folesMin >= -8) return null;
     return { sted: CONFIG.steder[sted].navn, barn, tekst: vaatt ? `${grunn}, ${vaatt}` : grunn };
   }).filter(Boolean);
 
@@ -3463,8 +3473,9 @@ function byggDag(offset = dagOffset) {
   const dagens  = [...fraFil.filter(p => !p.heldags && p.type !== 'husk' && !gjentattRutine(p)
     && !(p.kilde === 'mykid' && friDag(p.barn, dato))
     && !(erDobbelBursdag(p.tittel, dato) && tilDesimal(p.start || '00:00') < CONFIG.dagStart)), ...manuelle];
+  const tilHusk = p => p.heldags && (CONFIG.heldagsHusk || []).find(r => r.ord.test(p.tittel || ''));
   const heldags = [...manuelleAlle.filter(h => h.heldags),
-    ...fraFil.filter(p => p.heldags && !erDobbelBursdag(p.tittel, dato))];
+    ...fraFil.filter(p => p.heldags && !tilHusk(p) && !erDobbelBursdag(p.tittel, dato))];
   bursdagerPaa(dato).forEach(b =>
     heldags.unshift({ barn: b.barn, heldags: true, bursdag: true, tittel: `🎂 ${b.navn} fyller ${b.alder} år` }));
   const hellig = helligdag(dato);
@@ -3477,6 +3488,8 @@ function byggDag(offset = dagOffset) {
   }
   const husk    = [
     ...fraFil.filter(p => p.type === 'husk').map(p => ({ barn: p.barn, tekst: p.tittel })),
+    ...fraFil.filter(p => tilHusk(p) && rammerFor(p.barn, dato).length)
+      .map(p => ({ barn: p.barn, tekst: tilHusk(p).tekst })),
     ...(manueltFil?.husk || []).filter(h => h.dato === noekkel),
     ...(paaminnelserFil?.dager?.[noekkel]?.paaminnelser || [])
   ].map(h => {
