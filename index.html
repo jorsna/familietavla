@@ -43,6 +43,11 @@ const CONFIG = {
 
   aksTider: [['14:00', '15:00'], ['15:15', '16:15']],
 
+  /* AKS i skolens ferier. Dagen vises bare når AKS-planen for uken har
+     aktiviteter den dagen. Tidene er de samme som en vanlig dag:
+     levering som skolestart og henting som vanlig AKS-slutt. */
+  aksFerie: { start: '08:30', slutt: '16:30' },
+
   /* Værsteder. Første er hovedstedet og styrer sammendraget øverst.
      Barnehagen ligger på Voksentoppen, rundt 400 moh — merkbart
      kaldere enn skolen, særlig på grensen mellom regn og snø. */
@@ -789,6 +794,8 @@ body.fullskjerm .lekseside .ss-topp { padding-left: 112px; }
   font-weight: 600; line-height: 1.12; letter-spacing: -0.01em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.p-liste { font-size: clamp(12px, 1.4vw, 16.5px); font-weight: 600; line-height: 1.35; }
+.p-liste div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p-meta {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
@@ -1759,6 +1766,28 @@ body:not(.lys) .farestripe[data-nivaa="2"] { --fv-tekst: #FFB870; }
 .li-knapper .slett, .op-rad .slett { color: var(--naa-tekst); }
 .li-tom { font-size: 14px; color: var(--tekst-dus); }
 .li-fil input { font-size: 15px; }
+/* Les ukeplan */
+.up-bolk h3:first-child { margin-top: 0; }
+.up-laster { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.up-laster::before {
+  content: ''; width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+  border: 2.5px solid var(--line); border-top-color: var(--tekst); animation: upSnurr 0.9s linear infinite;
+}
+@keyframes upSnurr { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .up-laster::before { animation: none; } }
+.up-dag { padding-top: 6px; }
+.up-dag h4 { margin: 8px 0 2px; font-size: 15px; font-weight: 800; }
+.up-dag .li-rad { padding: 8px 0; }
+.up-dag .li-rad b { font-size: 13px; text-transform: none; color: var(--tekst-dus); font-weight: 700; }
+.up-fjern {
+  font: inherit; font-size: 18px; line-height: 1; width: 34px; height: 34px; flex-shrink: 0; cursor: pointer;
+  border-radius: 8px; border: 1.5px solid var(--line); background: var(--panel); color: var(--tekst-dus);
+}
+.up-usikkert { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--mat) 16%, var(--panel)); font-size: 14.5px; }
+.up-usikkert ul { margin: 4px 0 0; padding-left: 18px; }
+.up-knapper { display: flex; gap: 8px; flex-wrap: wrap; }
+.up-knapper .inn-knapp { flex: 1 1 auto; }
+.up-avbryt { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); color: var(--tekst); cursor: pointer; }
 .ss-topp .li-oppsett { margin-left: auto; }
 .ss-tittel { white-space: nowrap; }
 .ha-jeg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--tekst-dus); margin-bottom: 4px; }
@@ -2432,7 +2461,7 @@ function haVelgHvem(o, ferdig) {
    og ukefilene, uten GitHub.
    ══════════════════════════════════════════════════════════ */
 
-const LI_TYPER = [['husk', 'Husk'], ['frist', 'Frist'], ['pafyll', 'Påfyll'], ['middag', 'Middag'], ['husarbeid', 'Husarbeid'], ['filer', 'Ukefiler']];
+const LI_TYPER = [['husk', 'Husk'], ['frist', 'Frist'], ['pafyll', 'Påfyll'], ['middag', 'Middag'], ['husarbeid', 'Husarbeid'], ['filer', 'Ukeplan']];
 let liType = (() => { try { const t = localStorage.getItem('familietavla-legginn'); return LI_TYPER.some(([id]) => id === t) ? t : 'husk'; } catch (e) { return 'husk'; } })();
 const imorgenN = () => { const d = new Date(); d.setDate(d.getDate() + 1); return datoNoekkel(d); };
 
@@ -2459,7 +2488,7 @@ function liFelter() {
   if (liType === 'middag') return `
     <label>Dato<input type="date" name="dato" value="${datoNoekkel(new Date())}" required></label>
     <label>Middag<input name="tekst" required placeholder="For eksempel: Fiskesuppe"></label>`;
-  return `<p class="li-hjelp">Velg en eller flere av filene aks.json, lekser.json, manuelt.json og
+  return `<h3>Ukefiler fra Claude</h3><p class="li-hjelp">Velg en eller flere av filene aks.json, lekser.json, manuelt.json og
     middager.json som Claude har laget. Nye uker legges til; uker og datoer som allerede
     finnes, byttes ut.</p>
     <label class="li-fil">Velg filer<input type="file" name="filer" accept=".json,application/json" multiple></label>`;
@@ -2524,6 +2553,7 @@ function tegnLeggInn(melding = '') {
       <div class="li-typer">${LI_TYPER.map(([id, n]) =>
         `<button data-type="${id}" class="${id === liType ? 'aktiv' : ''}">${n}</button>`).join('')}</div>
       ${liType === 'husarbeid' ? `<div class="li-skjema ha-side">${haSide()}<div class="li-melding">${esc(melding)}</div></div>` : `
+      ${liType === 'filer' ? upBolk(innlogget) : ''}
       <form class="li-skjema" id="liSkjema">${liFelter()}
         <button type="submit" class="inn-knapp"${innlogget ? '' : ' disabled'}>${liType === 'filer' ? 'Last opp' : 'Legg inn'}</button>
         <div class="li-melding">${esc(melding)}</div>
@@ -2533,7 +2563,7 @@ function tegnLeggInn(melding = '') {
     </div>`;
 
   side.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => {
-    liType = b.dataset.type;
+    liType = b.dataset.type; upFeil = '';
     try { localStorage.setItem('familietavla-legginn', liType); } catch (e) {}
     tegnLeggInn();
   }));
@@ -2561,6 +2591,7 @@ function tegnLeggInn(melding = '') {
     skrivSkylager(); tegnAlt(); tegnLeggInn(error ? 'Kunne ikke slette. Sjekk nettet.' : 'Slettet.');
   }));
   side.querySelector('#liSkjema')?.addEventListener('submit', liLagre);
+  if (liType === 'filer') upKoble(side);
 }
 
 /* Nye ukefiler slås sammen med det som ligger der. Uker med samme
@@ -2581,13 +2612,207 @@ function slaaSammen(navn, gml, ny) {
   /* Den nye filen erstatter det gamle i samme periode, men bare for de
      barna den gjelder. Sofias ukeplan rører ikke Sebastians skiskole. */
   const barnINy = new Set([...(ny.hendelser || []), ...(ny.husk || [])].map(x => x.barn || 'familie'));
+  /* Det som kommer fra «Les ukeplan» er merket med planen (skole, aks,
+     barnehage). AKS-planen bytter da ikke ut påminnelsene fra skolen. */
+  const planINy = new Set([...(ny.hendelser || []), ...(ny.husk || [])].map(x => x.plan || ''));
   const gammel = x => x.dato >= grense
-    && !(fra && x.dato >= fra && x.dato <= til && barnINy.has(x.barn || 'familie'));
+    && !(fra && x.dato >= fra && x.dato <= til && barnINy.has(x.barn || 'familie') && planINy.has(x.plan || ''));
   return {
     ...gml, ...ny,
     hendelser: [...(gml.hendelser || []).filter(gammel), ...(ny.hendelser || [])],
     husk: [...(gml.husk || []).filter(gammel), ...(ny.husk || [])]
   };
+}
+
+/* Lagrer én ukefil i Supabase, slått sammen med det som ligger der. */
+async function lagreUkedata(navn, ny) {
+  const { data: gml } = await sb.from('tavle_data').select('innhold').eq('familie', familieId()).eq('navn', navn).maybeSingle();
+  const innhold = slaaSammen(navn, gml?.innhold, ny);
+  const { error } = await sb.from('tavle_data').upsert(
+    { familie: familieId(), navn, innhold, oppdatert: new Date().toISOString() }, { onConflict: 'familie,navn' });
+  return !error;
+}
+
+/* ══════════════════════════════════════════════════════════
+   LES UKEPLAN — PDF eller bilde fra skolen, AKS eller barnehagen.
+   Supabase-funksjonen tolk-ukeplan sender den til Claude og gir
+   tilbake et forslag. Ingenting lagres før man trykker «Legg inn».
+   ══════════════════════════════════════════════════════════ */
+
+let upForslag = null, upLaster = false, upFeil = '';
+const UP_HVA = { skole: 'Ukeplan fra skolen', aks: 'Aktivitetsplan fra AKS', barnehage: 'Plan fra barnehagen', annet: 'Plan' };
+
+function upDatoTekst(n) {
+  const [a, m, d] = n.split('-').map(Number);
+  const x = new Date(a, m - 1, d);
+  return `${UKEDAGER[x.getDay()]} ${d}. ${MAANEDER[m - 1]}`;
+}
+function upPluss(n, dager) {
+  const [a, m, d] = n.split('-').map(Number);
+  return datoNoekkel(new Date(a, m - 1, d + dager));
+}
+
+function upBolk(innlogget) {
+  if (upLaster) return `<div class="li-skjema up-bolk"><h3>Les ukeplan</h3>
+    <div class="up-laster">Leser ukeplanen … Det tar 10 til 30 sekunder.</div></div>`;
+  if (upForslag) return `<div class="li-skjema up-bolk">${upForhandsvisning()}</div>`;
+  return `<div class="li-skjema up-bolk"><h3>Les ukeplan</h3>
+    <p class="li-hjelp">Velg ukeplanen fra skolen, AKS eller barnehagen, som PDF eller bilde.
+      Du ser alt før noe legges inn.</p>
+    <label class="li-fil">Velg PDF eller bilder<input type="file" id="upFiler" accept="application/pdf,image/*" multiple></label>
+    <button type="button" class="inn-knapp" id="upLes"${innlogget ? '' : ' disabled'}>Les ukeplanen</button>
+    <div class="li-melding">${esc(upFeil)}</div></div>`;
+}
+
+/* Forslaget gruppert per dag. Hver linje kan fjernes med krysset. */
+function upForhandsvisning() {
+  const f = upForslag;
+  const medLekser = f.hva === 'skole';
+  const rad = (nokkel, merke, tekst, under = '') => `<div class="li-rad"><div><b>${esc(merke)}</b> ${esc(tekst)}${
+    under ? `<small>${esc(under)}</small>` : ''}</div>
+    <button type="button" class="up-fjern" data-up-fjern="${nokkel}" aria-label="Fjern">×</button></div>`;
+  const datoer = new Set();
+  for (let d = 0; d < 5; d++) datoer.add(upPluss(f.mandag, d));
+  f.manuelt.husk.forEach(h => h && datoer.add(h.dato));
+  f.manuelt.hendelser.forEach(h => h && datoer.add(h.dato));
+
+  const dagHtml = [...datoer].sort().map(n => {
+    const ukedag = String(Math.round((new Date(n + 'T12:00') - new Date(f.mandag + 'T12:00')) / 86400000) + 1);
+    const rader = [];
+    if (medLekser) (f.lekser[ukedag] || []).forEach((l, i) => l && rader.push(rad(`l|${ukedag}|${i}`, 'Lekse', l.tekst, 'Frist denne dagen')));
+    (f.aks[ukedag] || []).forEach((a, i) => a && rader.push(rad(`a|${ukedag}|${i}`, 'AKS', a)));
+    f.manuelt.hendelser.forEach((h, i) => h && h.dato === n && rader.push(rad(`e|${i}`, `${h.start}–${h.slutt}`, h.tittel,
+      [barnNavn(h.barn), h.sted].filter(Boolean).join(' · '))));
+    f.manuelt.husk.forEach((h, i) => h && h.dato === n && rader.push(rad(`h|${i}`, 'Husk', h.tekst, barnNavn(h.barn))));
+    return rader.length ? `<div class="up-dag"><h4>${esc(upDatoTekst(n))}</h4>${rader.join('')}</div>` : '';
+  }).join('');
+
+  const uken = [];
+  if (medLekser) {
+    (f.lekser.uken || []).forEach((l, i) => l && uken.push(rad(`l|uken|${i}`, 'Lekse', l.tekst, 'I løpet av uken')));
+    (f.lekser.info || []).forEach((t, i) => t && uken.push(rad(`i|${i}`, 'Info', t)));
+    if (f.lekser.tema) uken.push(rad('t', 'Tema', f.lekser.tema));
+  }
+  const tomt = !dagHtml && !uken.length;
+  return `<h3>${esc(UP_HVA[f.hva] || 'Plan')} · uke ${f.uke}</h3>
+    ${dagHtml}
+    ${uken.length ? `<div class="up-dag"><h4>Hele uken</h4>${uken.join('')}</div>` : ''}
+    ${tomt ? '<div class="li-tom">Fant ingenting å legge inn.</div>' : ''}
+    ${f.usikkert.length ? `<div class="up-usikkert"><b>Sjekk selv</b> (legges ikke inn)<ul>${
+      f.usikkert.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    <div class="up-knapper">
+      ${tomt ? '' : '<button type="button" class="inn-knapp" id="upLegg">Legg inn</button>'}
+      <button type="button" class="up-avbryt" id="upAvbryt">${tomt ? 'Tilbake' : 'Avbryt'}</button>
+    </div>
+    <div class="li-melding">${esc(upFeil)}</div>`;
+}
+
+/* Bilder skaleres ned i nettleseren (lengste side 2000 px, JPEG). PDF sendes som den er. */
+function upBase64(blob) {
+  return new Promise((ok, nei) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1] || '');
+    r.onerror = () => nei(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+async function upKlargjor(fil) {
+  if (fil.type === 'application/pdf' || /\.pdf$/i.test(fil.name))
+    return { navn: fil.name, type: 'application/pdf', data: await upBase64(fil) };
+  const url = URL.createObjectURL(fil);
+  try {
+    const bilde = await new Promise((ok, nei) => { const b = new Image(); b.onload = () => ok(b); b.onerror = nei; b.src = url; });
+    const skala = Math.min(1, 2000 / Math.max(bilde.naturalWidth, bilde.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bilde.naturalWidth * skala); c.height = Math.round(bilde.naturalHeight * skala);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(bilde, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+    return { navn: fil.name, type: 'image/jpeg', data: await upBase64(blob) };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function upLes(filer) {
+  if (!sb || !window.tavleOkt) return visInnlogging();
+  if (!filer.length) { upFeil = 'Velg en PDF eller et bilde først.'; return tegnLeggInn(); }
+  upLaster = true; upFeil = ''; tegnLeggInn();
+  try {
+    let klare;
+    try { klare = await Promise.all(filer.slice(0, 4).map(upKlargjor)); }
+    catch (e) { throw new Error('Kunne ikke lese filen. Bruk PDF, JPG eller PNG.'); }
+    const { data, error } = await sb.functions.invoke('tolk-ukeplan', { body: {
+      filer: klare, familie: familieId(), idag: datoNoekkel(new Date()),
+      barn: CONFIG.barn.map(b => ({ id: b.id, navn: b.navn, trinn: b.undertekst || '',
+        rolle: (CONFIG.skolebarn || []).includes(b.id) ? 'skole' : 'barnehage' }))
+    } });
+    if (error) {
+      let melding = error.name === 'FunctionsFetchError' ? 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.'
+        : 'Kunne ikke lese ukeplanen. Prøv igjen.';
+      try { const j = await error.context?.json(); if (j?.feil) melding = j.feil; } catch (e) {}
+      throw new Error(melding);
+    }
+    if (!data || !data.uke || !data.mandag) throw new Error('Fikk et uventet svar. Prøv igjen.');
+    upForslag = {
+      ...data,
+      lekser: data.lekser || {}, aks: data.aks || {}, usikkert: data.usikkert || [],
+      manuelt: { hendelser: data.manuelt?.hendelser || [], husk: data.manuelt?.husk || [] }
+    };
+    if (filer.length > 4) upForslag.usikkert.unshift(`Bare de fire første filene ble lest (${filer.length} valgt).`);
+  } catch (e) {
+    upFeil = e.message || 'Kunne ikke lese ukeplanen.';
+  }
+  upLaster = false;
+  tegnLeggInn();
+}
+
+async function upLeggInn() {
+  const f = upForslag;
+  if (!f || !sb || !window.tavleOkt) return;
+  const vasket = o => Object.fromEntries(Object.entries(o)
+    .map(([k, v]) => [k, Array.isArray(v) ? v.filter(Boolean) : v])
+    .filter(([, v]) => Array.isArray(v) ? v.length : !!v));
+  const lekser = f.hva === 'skole' ? vasket(f.lekser) : {};
+  const aks = vasket(f.aks);
+  const plan = f.hva || 'annet';
+  const manuelt = {
+    hendelser: f.manuelt.hendelser.filter(Boolean).map(h => ({ ...h, plan })),
+    husk: f.manuelt.husk.filter(Boolean).map(h => ({ ...h, plan }))
+  };
+  const deler = [], feilet = [];
+  const antLekser = ['1', '2', '3', '4', '5', 'uken'].reduce((s, k) => s + (lekser[k] || []).length, 0);
+  if (Object.keys(lekser).length) {
+    (await lagreUkedata('lekser', { [f.uke]: lekser })) ? deler.push(antLekser ? `${antLekser} ${antLekser === 1 ? 'lekse' : 'lekser'}` : 'ukeinfo') : feilet.push('lekser');
+  }
+  if (Object.keys(aks).length) {
+    (await lagreUkedata('aks', { [f.uke]: aks })) ? deler.push('AKS-plan') : feilet.push('AKS-plan');
+  }
+  const antHusk = manuelt.husk.length + manuelt.hendelser.length;
+  if (antHusk) {
+    (await lagreUkedata('manuelt', manuelt)) ? deler.push(`${antHusk} ${antHusk === 1 ? 'påminnelse' : 'påminnelser'}`) : feilet.push('påminnelser');
+  }
+  if (feilet.length) { upFeil = `Kunne ikke lagre ${feilet.join(' og ')}. Sjekk nettet og prøv igjen.`; return tegnLeggInn(); }
+  upForslag = null;
+  upFeil = deler.length ? `Lagt inn for uke ${f.uke}: ${deler.join(', ')}.` : 'Ingenting å legge inn.';
+  await last();
+  tegnLeggInn();
+}
+
+function upKoble(side) {
+  side.querySelector('#upLes')?.addEventListener('click', () => upLes([...(side.querySelector('#upFiler')?.files || [])]));
+  side.querySelector('#upAvbryt')?.addEventListener('click', () => { upForslag = null; upFeil = ''; tegnLeggInn(); });
+  side.querySelector('#upLegg')?.addEventListener('click', upLeggInn);
+  side.querySelectorAll('[data-up-fjern]').forEach(b => b.addEventListener('click', () => {
+    const [hva, a, i] = b.dataset.upFjern.split('|');
+    const f = upForslag;
+    if (hva === 'l') f.lekser[a][i] = null;
+    else if (hva === 'a') f.aks[a][i] = null;
+    else if (hva === 'e') f.manuelt.hendelser[a] = null;
+    else if (hva === 'h') f.manuelt.husk[a] = null;
+    else if (hva === 'i') f.lekser.info[a] = null;
+    else if (hva === 't') delete f.lekser.tema;
+    tegnLeggInn();
+  }));
 }
 
 async function liLagre(e) {
@@ -2603,11 +2828,8 @@ async function liLagre(e) {
       if (!['aks', 'lekser', 'manuelt', 'middager'].includes(navn)) { svar.push(`${fil.name}: ukjent filnavn`); continue; }
       let ny;
       try { ny = JSON.parse(await fil.text()); } catch (x) { svar.push(`${fil.name}: ikke gyldig JSON`); continue; }
-      const { data: gml } = await sb.from('tavle_data').select('innhold').eq('familie', familieId()).eq('navn', navn).maybeSingle();
-      const innhold = slaaSammen(navn, gml?.innhold, ny);
-      const { error } = await sb.from('tavle_data').upsert(
-        { familie: familieId(), navn, innhold, oppdatert: new Date().toISOString() }, { onConflict: 'familie,navn' });
-      svar.push(error ? `${fil.name}: feilet` : `${fil.name}: lagt til`);
+      const ok = await lagreUkedata(navn, ny);
+      svar.push(ok ? `${fil.name}: lagt til` : `${fil.name}: feilet`);
     }
     await last();
     return tegnLeggInn(svar.join(' · ') || 'Ingen filer valgt.');
@@ -3230,7 +3452,10 @@ function skolefri(dato) {
 }
 
 // AKS holder åpent i skolens ferier, men ikke disse dagene
-const aksStengt = dato => !!helligdag(dato) || dato.getMonth() === 6
+const aksStengt = dato => !!helligdag(dato) || dato.getMonth() === 6;
+// En feriedag med AKS: åpent, og AKS-planen har aktiviteter den dagen
+const aksFeriedag = dato => !aksStengt(dato) && CONFIG.aksFerie
+  && (aksFil?.[String(ukenummer(dato))]?.[String(isoDag(dato))] || []).filter(Boolean).length > 0
   || ['12-24', '12-31'].includes(datoNoekkel(dato).slice(5));
 
 /* Barnets skole- eller barnehagedag denne datoen. Alt som spør
@@ -3247,7 +3472,8 @@ function friDag(id, dato) {
 function rammerFor(id, dato) {
   if (helligdag(dato)) return [];
   if (friDag(id, dato)) return [];
-  if (CONFIG.skolebarn?.includes(id) && skolefri(dato)) return [];
+  if (CONFIG.skolebarn?.includes(id) && skolefri(dato))
+    return aksFeriedag(dato) ? [{ ...CONFIG.aksFerie, tittel: 'AKS', ferie: true }] : [];
   return RAMMER[id]?.[dato.getDay()] || [];
 }
 
@@ -3514,11 +3740,17 @@ function byggDag(offset = dagOffset) {
     const dagensRammer = rammerFor(id, dato);
     dagensRammer.forEach(r => rammer.push({ ...r, barn: id }));
 
-    const fag = (dagensRammer.length ? (FAGPLAN[id]?.[ukedag] || []) : [])
+    const ferieAks = dagensRammer.find(r => r.ferie);
+    const fag = (dagensRammer.length && !ferieAks ? (FAGPLAN[id]?.[ukedag] || []) : [])
       .map(f => ({ ...f, type: f.viktig ? 'spesiell' : 'okt', arena: 'skole' }));
 
     const aksUke = aksFil?.[String(uke)]?.[String(ukedag)] || [];
-    const aksIdag = (id === 'sofia' && dagensRammer.length ? aksUke : [])
+    /* På en feriedag er aktivitetene hele dagen uten faste tider.
+       De vises som én boks over AKS-dagen i stedet for i ettermiddagsluker. */
+    const aksIdag = ferieAks && id === 'sofia'
+      ? [{ tittel: aksUke.filter(Boolean).join(' · '), liste: aksUke.filter(Boolean), start: ferieAks.start,
+           slutt: ferieAks.slutt, type: 'okt', arena: 'aks' }]
+      : (id === 'sofia' && dagensRammer.length ? aksUke : [])
       .filter(Boolean)
       .map((tittel, i) => ({
         tittel,
@@ -3531,7 +3763,7 @@ function byggDag(offset = dagOffset) {
     /* Rutiner hører til skole- eller barnehagedagen. Uten denne
        sjekken dukker Lillefri og Storefri opp på lørdager, siden
        rutinelisten ikke er nøklet på ukedag slik timeplanen er. */
-    const rutiner = dagensRammer.length ? (RUTINER[id] || []) : [];
+    const rutiner = dagensRammer.length && !ferieAks ? (RUTINER[id] || []) : [];
 
     const faste = [...fag, ...aksIdag, ...rutiner]
       .map(p => ({ ...p, barn: id, kilde: 'fast' }));
@@ -4162,7 +4394,8 @@ function lagPost(p) {
   const meta = p.sted ? `${tid} · ${p.sted}` : tid;
 
   el.innerHTML = `
-    <div class="p-tittel">${esc(p.tittel)}</div>
+    ${p.liste ? `<div class="p-liste">${p.liste.map(x => `<div>${esc(x)}</div>`).join('')}</div>`
+              : `<div class="p-tittel">${esc(p.tittel)}</div>`}
     <div class="p-meta">${ARENANAVN[p.arena] ? `<b class="arena-merke">${ARENANAVN[p.arena]}</b> · ` : ''}${esc(meta)}</div>
     ${p.kilde === 'mykid' ? '<div class="merke"></div>' : ''}`;
 
