@@ -1,5 +1,5 @@
 {
-  "generert": "2026-12-25T15:30:16.970Z",
+  "generert": "2026-12-25T15:40:21.934Z",
   "dager": {
     "2027-01-20": [
       {
@@ -35,6 +35,14 @@
         "start": "17:25",
         "slutt": "19:00",
         "type": "spesiell"
+      }
+    ],
+    "2027-01-10": [
+      {
+        "barn": "sebastian",
+        "tittel": "Sebastian Bursdag!",
+        "kilde": "kalender",
+        "heldags": true
       }
     ],
     "2027-01-04": [
@@ -101,6 +109,14 @@
         "start": "17:25",
         "slutt": "19:00",
         "type": "spesiell"
+      }
+    ],
+    "2026-12-23": [
+      {
+        "barn": "familie",
+        "tittel": "Hafjell",
+        "kilde": "kalender",
+        "heldags": true
       }
     ],
     "2027-01-07": [
@@ -229,20 +245,57 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-10": [
+    "2027-01-31": [
       {
-        "barn": "sebastian",
-        "tittel": "Sebastian Bursdag!",
+        "barn": "sofia",
+        "tittel": "KM Stafett (Klassisk)",
         "kilde": "kalender",
-        "heldags": true
+        "sted": "Skullerud",
+        "start": "00:00",
+        "slutt": "01:00",
+        "type": "spesiell"
       }
     ],
-    "2026-12-23": [
+    "2027-01-03": [
       {
-        "barn": "familie",
-        "tittel": "Hafjell",
+        "barn": "sofia",
+        "tittel": "2019 Skileik Trener møte",
         "kilde": "kalender",
-        "heldags": true
+        "sted": "Link til møtet: https://meet.google.com/ncz-msxc-now",
+        "start": "20:00",
+        "slutt": "20:30",
+        "type": "spesiell"
+      }
+    ],
+    "2027-02-03": [
+      {
+        "barn": "sofia",
+        "tittel": "J2019 Innetrening Grindbakken",
+        "kilde": "kalender",
+        "sted": "Grindbakken School",
+        "start": "16:30",
+        "slutt": "17:30",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-23": [
+      {
+        "barn": "sofia",
+        "tittel": "OBOS Kjelsåsrennet (Klassisk)",
+        "kilde": "kalender",
+        "sted": "Linderudkollen",
+        "start": "00:00",
+        "slutt": "01:00",
+        "type": "spesiell"
       }
     ],
     "2027-01-13": [
@@ -265,36 +318,23 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-16": [
+    "2027-01-27": [
       {
         "barn": "sofia",
-        "tittel": "OBOS Oslo Skifestival (Skate)",
+        "tittel": "J2019 Innetrening Grindbakken",
         "kilde": "kalender",
-        "sted": "Holmenkollen",
-        "start": "00:00",
-        "slutt": "01:00",
+        "sted": "Grindbakken School",
+        "start": "16:30",
+        "slutt": "17:30",
         "type": "spesiell"
-      }
-    ],
-    "2027-02-01": [
+      },
       {
         "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
         "kilde": "kalender",
         "sted": "Skimore Oslo",
         "start": "17:25",
         "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-12": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY Skilek 2019",
-        "kilde": "kalender",
-        "sted": "Hemingseter",
-        "start": "16:55",
-        "slutt": "18:00",
         "type": "spesiell"
       }
     ],
@@ -425,6 +465,17 @@
         "type": "spesiell"
       }
     ],
+    "2027-02-01": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
     "2027-01-11": [
       {
         "barn": "sofia",
@@ -436,34 +487,14 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-23": [
+    "2027-01-16": [
       {
         "barn": "sofia",
-        "tittel": "OBOS Kjelsåsrennet (Klassisk)",
+        "tittel": "OBOS Oslo Skifestival (Skate)",
         "kilde": "kalender",
-        "sted": "Linderudkollen",
+        "sted": "Holmenkollen",
         "start": "00:00",
         "slutt": "01:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-02-03": [
-      {
-        "barn": "sofia",
-        "tittel": "J2019 Innetrening Grindbakken",
-        "kilde": "kalender",
-        "sted": "Grindbakken School",
-        "start": "16:30",
-        "slutt": "17:30",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
         "type": "spesiell"
       }
     ],
@@ -487,60 +518,7 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-27": [
-      {
-        "barn": "sofia",
-        "tittel": "J2019 Innetrening Grindbakken",
-        "kilde": "kalender",
-        "sted": "Grindbakken School",
-        "start": "16:30",
-        "slutt": "17:30",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
     "2027-01-19": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY Skilek 2019",
-        "kilde": "kalender",
-        "sted": "Hemingseter",
-        "start": "16:55",
-        "slutt": "18:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-18": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-31": [
-      {
-        "barn": "sofia",
-        "tittel": "KM Stafett (Klassisk)",
-        "kilde": "kalender",
-        "sted": "Skullerud",
-        "start": "00:00",
-        "slutt": "01:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-02-02": [
       {
         "barn": "sofia",
         "tittel": "TRY Skilek 2019",
@@ -562,14 +540,36 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-03": [
+    "2027-01-12": [
       {
         "barn": "sofia",
-        "tittel": "2019 Skileik Trener møte",
+        "tittel": "TRY Skilek 2019",
         "kilde": "kalender",
-        "sted": "Link til møtet: https://meet.google.com/ncz-msxc-now",
-        "start": "20:00",
-        "slutt": "20:30",
+        "sted": "Hemingseter",
+        "start": "16:55",
+        "slutt": "18:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-18": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-02-02": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY Skilek 2019",
+        "kilde": "kalender",
+        "sted": "Hemingseter",
+        "start": "16:55",
+        "slutt": "18:00",
         "type": "spesiell"
       }
     ],
