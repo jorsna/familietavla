@@ -1,6 +1,14 @@
 {
-  "generert": "2026-12-28T18:50:18.431Z",
+  "generert": "2026-12-28T19:00:18.235Z",
   "dager": {
+    "2026-12-23": [
+      {
+        "barn": "familie",
+        "tittel": "Hafjell",
+        "kilde": "kalender",
+        "heldags": true
+      }
+    ],
     "2027-02-06": [
       {
         "barn": "sofia",
@@ -47,17 +55,26 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-04": [
+    "2027-01-10": [
       {
-        "barn": "familie",
-        "tittel": "Planleggingsdag",
+        "barn": "sebastian",
+        "tittel": "Sebastian Bursdag!",
         "kilde": "kalender",
-        "heldags": true,
-        "stengt": true
-      },
+        "heldags": true
+      }
+    ],
+    "2027-01-07": [
       {
         "barn": "sebastian",
         "tittel": "Frokost+matpakkelaging+pakking av sin egen tursekk",
+        "kilde": "mykid",
+        "start": "07:30",
+        "slutt": "08:15",
+        "type": "mat"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Frokost",
         "kilde": "mykid",
         "start": "07:30",
         "slutt": "08:15",
@@ -72,11 +89,35 @@
         "type": "rutine"
       },
       {
+        "barn": "ellie",
+        "tittel": "Vi gjør oss klare for dagen!",
+        "kilde": "mykid",
+        "start": "08:15",
+        "slutt": "09:30",
+        "type": "rutine"
+      },
+      {
+        "barn": "familie",
+        "tittel": "Jørgen ledermøte",
+        "kilde": "kalender",
+        "start": "08:30",
+        "slutt": "10:00",
+        "type": "spesiell"
+      },
+      {
         "barn": "sebastian",
         "tittel": "Adventssamling - Dorunde - Påkledning",
         "kilde": "mykid",
         "start": "08:45",
         "slutt": "09:30",
+        "type": "rutine"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Felles oppdagelsestur!",
+        "kilde": "mykid",
+        "start": "09:30",
+        "slutt": "11:00",
         "type": "rutine"
       },
       {
@@ -96,20 +137,55 @@
         "type": "mat"
       },
       {
-        "barn": "familie",
-        "tittel": "Ida frisør",
-        "kilde": "kalender",
-        "start": "15:15",
-        "slutt": "16:15",
-        "type": "spesiell"
+        "barn": "sebastian",
+        "tittel": "Slalomkurs med 2022-barna",
+        "kilde": "mykid",
+        "start": "12:00",
+        "slutt": "13:30",
+        "type": "rutine"
       },
       {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "barn": "ellie",
+        "tittel": "Hvilestund",
+        "kilde": "mykid",
+        "start": "12:00",
+        "slutt": "14:00",
+        "type": "rutine"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Ettermiddagsmat",
+        "kilde": "mykid",
+        "start": "14:00",
+        "slutt": "15:00",
+        "type": "mat"
+      },
+      {
+        "barn": "ellie",
+        "tittel": "Vi leker!",
+        "kilde": "mykid",
+        "start": "15:00",
+        "slutt": "17:00",
+        "type": "rutine"
+      }
+    ],
+    "2027-01-21": [
+      {
+        "barn": "familie",
+        "tittel": "Jørgen ledermøte",
         "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
+        "start": "08:30",
+        "slutt": "10:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-02-04": [
+      {
+        "barn": "familie",
+        "tittel": "Jørgen ledermøte",
+        "kilde": "kalender",
+        "start": "08:30",
+        "slutt": "10:00",
         "type": "spesiell"
       }
     ],
@@ -307,18 +383,17 @@
         "type": "mat"
       }
     ],
-    "2027-01-07": [
+    "2027-01-04": [
+      {
+        "barn": "familie",
+        "tittel": "Planleggingsdag",
+        "kilde": "kalender",
+        "heldags": true,
+        "stengt": true
+      },
       {
         "barn": "sebastian",
         "tittel": "Frokost+matpakkelaging+pakking av sin egen tursekk",
-        "kilde": "mykid",
-        "start": "07:30",
-        "slutt": "08:15",
-        "type": "mat"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Frokost",
         "kilde": "mykid",
         "start": "07:30",
         "slutt": "08:15",
@@ -333,22 +408,6 @@
         "type": "rutine"
       },
       {
-        "barn": "ellie",
-        "tittel": "Vi gjør oss klare for dagen!",
-        "kilde": "mykid",
-        "start": "08:15",
-        "slutt": "09:30",
-        "type": "rutine"
-      },
-      {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
-        "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
-        "type": "spesiell"
-      },
-      {
         "barn": "sebastian",
         "tittel": "Adventssamling - Dorunde - Påkledning",
         "kilde": "mykid",
@@ -357,14 +416,6 @@
         "type": "rutine"
       },
       {
-        "barn": "ellie",
-        "tittel": "Felles oppdagelsestur!",
-        "kilde": "mykid",
-        "start": "09:30",
-        "slutt": "11:00",
-        "type": "rutine"
-      },
-      {
         "barn": "sebastian",
         "tittel": "Varmlunsj",
         "kilde": "mykid",
@@ -381,72 +432,94 @@
         "type": "mat"
       },
       {
-        "barn": "sebastian",
-        "tittel": "Slalomkurs med 2022-barna",
-        "kilde": "mykid",
-        "start": "12:00",
-        "slutt": "13:30",
-        "type": "rutine"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Hvilestund",
-        "kilde": "mykid",
-        "start": "12:00",
-        "slutt": "14:00",
-        "type": "rutine"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Ettermiddagsmat",
-        "kilde": "mykid",
-        "start": "14:00",
-        "slutt": "15:00",
-        "type": "mat"
-      },
-      {
-        "barn": "ellie",
-        "tittel": "Vi leker!",
-        "kilde": "mykid",
-        "start": "15:00",
-        "slutt": "17:00",
-        "type": "rutine"
-      }
-    ],
-    "2027-01-21": [
-      {
         "barn": "familie",
-        "tittel": "Jørgen ledermøte",
+        "tittel": "Ida frisør",
         "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
+        "start": "15:15",
+        "slutt": "16:15",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
         "type": "spesiell"
       }
     ],
-    "2027-02-04": [
+    "2027-01-11": [
       {
-        "barn": "familie",
-        "tittel": "Jørgen ledermøte",
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
         "kilde": "kalender",
-        "start": "08:30",
-        "slutt": "10:00",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
         "type": "spesiell"
       }
     ],
-    "2027-01-10": [
+    "2027-01-31": [
       {
-        "barn": "sebastian",
-        "tittel": "Sebastian Bursdag!",
+        "barn": "sofia",
+        "tittel": "KM Stafett (Klassisk)",
         "kilde": "kalender",
-        "heldags": true
+        "sted": "Skullerud",
+        "start": "00:00",
+        "slutt": "01:00",
+        "type": "spesiell"
       }
     ],
-    "2026-12-23": [
+    "2027-02-03": [
       {
-        "barn": "familie",
-        "tittel": "Hafjell",
+        "barn": "sofia",
+        "tittel": "J2019 Innetrening Grindbakken",
         "kilde": "kalender",
-        "heldags": true
+        "sted": "Grindbakken School",
+        "start": "16:30",
+        "slutt": "17:30",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-13": [
+      {
+        "barn": "sofia",
+        "tittel": "J2019 Innetrening Grindbakken",
+        "kilde": "kalender",
+        "sted": "Grindbakken School",
+        "start": "16:30",
+        "slutt": "17:30",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-01-25": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
       }
     ],
     "2027-01-27": [
@@ -469,7 +542,38 @@
         "type": "spesiell"
       }
     ],
+    "2027-01-26": [
+      {
+        "barn": "sofia",
+        "tittel": "Hemingcrossen (Skate)",
+        "kilde": "kalender",
+        "sted": "Holmenkollen",
+        "start": "00:00",
+        "slutt": "01:00",
+        "type": "spesiell"
+      },
+      {
+        "barn": "sofia",
+        "tittel": "TRY Skilek 2019",
+        "kilde": "kalender",
+        "sted": "Hemingseter",
+        "start": "16:55",
+        "slutt": "18:00",
+        "type": "spesiell"
+      }
+    ],
     "2027-01-18": [
+      {
+        "barn": "sofia",
+        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "kilde": "kalender",
+        "sted": "Skimore Oslo",
+        "start": "17:25",
+        "slutt": "19:00",
+        "type": "spesiell"
+      }
+    ],
+    "2027-02-01": [
       {
         "barn": "sofia",
         "tittel": "TRY FRI/Alpint 2019, mandagstrening",
@@ -596,48 +700,6 @@
         "type": "spesiell"
       }
     ],
-    "2027-02-02": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY Skilek 2019",
-        "kilde": "kalender",
-        "sted": "Hemingseter",
-        "start": "16:55",
-        "slutt": "18:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-13": [
-      {
-        "barn": "sofia",
-        "tittel": "J2019 Innetrening Grindbakken",
-        "kilde": "kalender",
-        "sted": "Grindbakken School",
-        "start": "16:30",
-        "slutt": "17:30",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-31": [
-      {
-        "barn": "sofia",
-        "tittel": "KM Stafett (Klassisk)",
-        "kilde": "kalender",
-        "sted": "Skullerud",
-        "start": "00:00",
-        "slutt": "01:00",
-        "type": "spesiell"
-      }
-    ],
     "2027-01-23": [
       {
         "barn": "sofia",
@@ -649,58 +711,7 @@
         "type": "spesiell"
       }
     ],
-    "2027-02-03": [
-      {
-        "barn": "sofia",
-        "tittel": "J2019 Innetrening Grindbakken",
-        "kilde": "kalender",
-        "sted": "Grindbakken School",
-        "start": "16:30",
-        "slutt": "17:30",
-        "type": "spesiell"
-      },
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, onsdagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-12": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY Skilek 2019",
-        "kilde": "kalender",
-        "sted": "Hemingseter",
-        "start": "16:55",
-        "slutt": "18:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-02-01": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-26": [
-      {
-        "barn": "sofia",
-        "tittel": "Hemingcrossen (Skate)",
-        "kilde": "kalender",
-        "sted": "Holmenkollen",
-        "start": "00:00",
-        "slutt": "01:00",
-        "type": "spesiell"
-      },
+    "2027-02-02": [
       {
         "barn": "sofia",
         "tittel": "TRY Skilek 2019",
@@ -722,14 +733,14 @@
         "type": "spesiell"
       }
     ],
-    "2027-01-25": [
+    "2027-01-12": [
       {
         "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
+        "tittel": "TRY Skilek 2019",
         "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
+        "sted": "Hemingseter",
+        "start": "16:55",
+        "slutt": "18:00",
         "type": "spesiell"
       }
     ],
@@ -741,17 +752,6 @@
         "sted": "Link til møtet: https://meet.google.com/ncz-msxc-now",
         "start": "20:00",
         "slutt": "20:30",
-        "type": "spesiell"
-      }
-    ],
-    "2027-01-11": [
-      {
-        "barn": "sofia",
-        "tittel": "TRY FRI/Alpint 2019, mandagstrening",
-        "kilde": "kalender",
-        "sted": "Skimore Oslo",
-        "start": "17:25",
-        "slutt": "19:00",
         "type": "spesiell"
       }
     ],
